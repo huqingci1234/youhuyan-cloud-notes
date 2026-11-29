@@ -1,0 +1,6 @@
+{
+  "appId": "com.youhuyan.cloudnotes",
+  "appName": "尤湖沿云笔记",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
