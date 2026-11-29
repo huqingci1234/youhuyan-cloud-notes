@@ -125,7 +125,7 @@
         const card = document.createElement("a");
         card.className = "article-card";
         card.href = "?article=" + encodeURIComponent(file.name);
-        const titleText = file.name.replace(/\.md$/i,"").replace(/[-_]/g," ");
+        const titleText = file.name.replace(/\.md$/i,"").replace(/^\d{4}-\d{2}-\d{2}[-_]?/,"").replace(/[-_]/g," ");
         card.innerHTML = '<span class="article-kicker">PUBLIC ARTICLE</span><strong>' + escapeHtml(titleText) + '</strong><span class="article-open">阅读全文 →</span>';
         card.addEventListener("click", event => {
           event.preventDefault();
