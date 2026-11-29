@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#eef5f2">
   <meta name="description" content="尤湖沿云笔记：记录日常、整理思绪、分享值得珍藏的文字。">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=4">
+  <link rel="stylesheet" href="./styles.css?v=5">
   <title>尤湖沿云笔记｜记录值得珍藏的日常</title>
 </head>
 <body>
@@ -60,26 +60,29 @@
           <div><span class="section-kicker">THE PUBLIC JOURNAL</span><h2>公开文章</h2><p>愿意分享的文字，会在这里与大家见面。</p></div>
           <span class="section-side-note">READ · REFLECT · CONNECT</span>
         </div>
-        <div class="public-empty">
-          <div class="empty-illustration"><span>文</span><i></i><b></b></div>
-          <div class="empty-copy">
-            <strong>公开文章空间正在准备中</strong>
-            <p>云端文章服务接入后，你发布的文章会展示在这里。每篇文章将拥有固定链接，后续修改也会保留原地址。</p>
-            <span class="feature-note"><span class="tiny-check">✓</span> 私人草稿不会出现在公开区域</span>
-          </div>
+        <div class="publish-toolbar">
+          <div><strong>文章由你在 GitHub 发布</strong><p>访客无需注册或登录，打开网页即可阅读。网站不开放评论。</p></div>
+          <a class="button button-primary publish-link" href="https://github.com/huqingci1234/youhuyan-cloud-notes/new/main/articles" target="_blank" rel="noopener">＋ 发布新文章 ↗</a>
         </div>
+        <div id="articleList" class="article-list" aria-live="polite">
+          <div class="public-empty"><div class="empty-illustration"><span>文</span><i></i><b></b></div><div class="empty-copy"><strong>正在加载公开文章…</strong><p>请稍候，正在读取已发布的文章。</p></div></div>
+        </div>
+        <article id="articleReader" class="article-reader" hidden>
+          <button id="backToArticles" class="back-link" type="button">← 返回文章列表</button>
+          <div id="articleContent" class="article-content"></div>
+        </article>
       </section>
 
       <section class="section-block writer-section" id="writer-space">
         <div class="section-heading">
-          <div><span class="section-kicker">YOUR WRITING DESK</span><h2>写作工作台</h2><p>想到什么，就从这里开始。你的草稿会在当前设备自动保存。</p></div>
+          <div><span class="section-kicker">LOCAL DRAFTS</span><h2>本机草稿</h2><p>这里的内容只保存在当前浏览器。正式发布请使用上方的 GitHub 发布入口。</p></div>
           <span class="local-status" id="saveState" role="status"><i></i> 本机自动保存已开启</span>
         </div>
         <div class="editor-layout">
           <div class="editor-panel">
-            <div class="editor-topline"><span>新建 / 编辑笔记</span><span id="todayShort">TODAY</span></div>
+            <div class="editor-topline"><span>本机草稿（不会自动公开）</span><span id="todayShort">TODAY</span></div>
             <label class="sr-only" for="title">文章标题</label>
-            <input id="title" class="title-input" maxlength="120" placeholder="给这篇文字一个标题…" autocomplete="off">
+            <input id="title" class="title-input" placeholder="给这篇文字一个标题…" autocomplete="off">
             <label class="sr-only" for="content">文章正文</label>
             <textarea id="content" placeholder="从一句话、一个瞬间，或一个还没想清楚的念头开始……"></textarea>
             <div class="editor-bottom">
@@ -89,7 +92,7 @@
                 <button class="button button-primary" id="saveNote" type="button">保存草稿</button>
               </div>
             </div>
-            <div class="local-warning"><span>i</span> 当前草稿只保存在这台设备的浏览器中。云端同步、公开发布和留言功能尚未启用，请暂时不要清理浏览器数据。</div>
+            <div class="local-warning"><span>i</span> 这里仅用于临时保存本机草稿，不会发布到网站。正式文章请点击上方“发布新文章”，在 GitHub 中创建 Markdown 文件。</div>
           </div>
           <aside class="draft-panel">
             <div class="draft-panel-head"><div><span class="section-kicker">ON THIS DEVICE</span><h3>我的草稿</h3></div><span class="draft-count" id="draftCount">0 篇</span></div>
@@ -99,17 +102,12 @@
         </div>
       </section>
 
-      <section class="comment-preview" aria-label="留言功能说明">
-        <div class="comment-icon">✉</div>
-        <div><span class="section-kicker">A PLACE FOR CONVERSATION</span><h2>让文字有回声</h2><p>未来访客可以在公开文章下直接留言。提交后立即显示；访客只能阅读和留言，不能编辑或删除你的文章。</p></div>
-        <span class="coming-soon">留言系统待接入</span>
-      </section>
     </main>
 
     <footer class="footer">
       <span class="footer-copy"><strong>尤湖沿环球集团</strong><span class="footer-copy-en">YOUHUYAN GLOBAL GROUP</span><small>© <span id="yearNow"></span></small></span>
     </footer>
   </div>
-  <script src="./app.js?v=3"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>
