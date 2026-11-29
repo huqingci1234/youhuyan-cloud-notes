@@ -1,0 +1,10 @@
+{
+  "name": "尤湖沿云笔记",
+  "short_name": "云笔记",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "description": "尤湖沿个人写作空间"
+}
