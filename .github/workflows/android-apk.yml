@@ -1,5 +1,7 @@
 name: Build 尤湖沿云笔记 Android APK
 
+# Build Android debug APK on every app/workflow update
+
 on:
   push:
     branches: [main]
