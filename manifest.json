@@ -4,7 +4,7 @@
   "lang": "zh-CN",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0b1220",
-  "theme_color": "#101827",
-  "description": "尤湖沿个人写作空间"
+  "background_color": "#eef5f2",
+  "theme_color": "#eef5f2",
+  "description": "尤湖沿个人写作与阅读空间"
 }
