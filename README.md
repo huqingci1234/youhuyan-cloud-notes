@@ -1,15 +1,23 @@
 # 尤湖沿云笔记
 
-个人写作空间，当前仓库用于网站与编辑器基础框架。
+尤湖沿科技与 ChatGPT 联合提供技术支持。
 
-## 当前阶段
-- 响应式手机/电脑网页工作台
-- 本机草稿自动保存
-- 基础离线应用外壳
-- GitHub Actions 自动部署 GitHub Pages
+个人写作、阅读与交流空间。当前网站先完成新版视觉与本机写作工作台。
 
-## 重要说明
-目前编辑器仅将草稿保存在当前设备浏览器的本地存储中。跨设备云同步、公开文章固定链接、账号授权与 Android APK 尚未接入。正式接入前必须采用安全授权方式，不能把 GitHub Personal Access Token 写进公开前端代码。
+## 当前已实现
+- 全新浅色渐变视觉与手机/电脑自适应布局
+- 本机草稿自动保存、载入、新建和删除
+- 保留旧版浏览器草稿存储键：`youhuyan-cloud-notes-local-v1`
+- PWA 基础缓存与 GitHub Actions 自动部署
+
+## 尚待接入
+- 云端账号与跨设备同步
+- 私人草稿与公开文章的服务端权限隔离
+- 文章固定链接与公开阅读数据
+- 访客即时留言及作者留言管理
+- Android APK 暂缓
+
+**重要：** 当前草稿仍只保存在当前设备浏览器中。新版页面不会清除旧草稿。云端功能接入前，不要清理浏览器数据。绝不把 GitHub Personal Access Token 或数据库服务端密钥放进公开前端。
 
 ## 部署
-仓库推送到 main 后，GitHub Actions 会自动部署 Pages。已配置 Settings → Pages → Build and deployment → GitHub Actions。
+推送到 `main` 后，GitHub Actions 自动部署 GitHub Pages。
