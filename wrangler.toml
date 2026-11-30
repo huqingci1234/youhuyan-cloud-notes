@@ -1,0 +1,13 @@
+name = "youhuyan-cloud-docs"
+main = "cloud-docs/worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./cloud-docs"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "youhuyan-cloud-docs"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
