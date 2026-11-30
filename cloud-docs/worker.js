@@ -90,7 +90,7 @@ export default {
     if(url.pathname.startsWith("/api/")) {
       const origin=req.headers.get("origin")||"";
       const allowed=["http://localhost","https://localhost","capacitor://localhost",url.origin];
-      if(req.method==="OPTIONS") return new Response(null,{status:204,headers:{"access-control-allow-origin":allowed.includes(origin)?origin:url.origin,"access-control-allow-methods":"GET,POST,PUT,OPTIONS","access-control-allow-headers":"content-type,authorization","access-control-max-age":"86400","vary":"Origin"});
+      if(req.method==="OPTIONS") return new Response(null,{status:204,headers:{"access-control-allow-origin":allowed.includes(origin)?origin:url.origin,"access-control-allow-methods":"GET,POST,PUT,OPTIONS","access-control-allow-headers":"content-type,authorization","access-control-max-age":"86400","vary":"Origin"}});
       let response;
       try { response=await handle(req,env); } catch(e) { response=json({error:"服务器暂时出错，请稍后重试。"},500); }
       if(allowed.includes(origin)) {
