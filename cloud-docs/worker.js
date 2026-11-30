@@ -69,7 +69,7 @@ async function handle(req, env) {
     const doc=await env.DB.prepare("SELECT id,title,body,share_token,is_shared,created_at,updated_at FROM documents WHERE id=? AND owner_id=?").bind(docMatch[1],user.id).first();
     return json({document:doc});
   }
-  if(docMatch && method==="POST" && path.endsWith("/share")) {
+  if(shareDocMatch && method==="POST") {
     if(!user) return json({error:"请先登录。"},401);
     const token=randomHex(24);
     const result=await env.DB.prepare("UPDATE documents SET share_token=COALESCE(share_token,?),is_shared=1,updated_at=updated_at WHERE id=? AND owner_id=?").bind(token,docMatch[1],user.id).run();
