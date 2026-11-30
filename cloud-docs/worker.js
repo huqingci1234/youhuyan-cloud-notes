@@ -60,7 +60,7 @@ async function handle(req, env) {
     await env.DB.prepare("INSERT INTO documents(id,owner_id,title,body,created_at,updated_at) VALUES(?,?,?,?,?,?)").bind(id,user.id,String(b.title||"无标题文档").slice(0,180),String(b.body||""),now,now).run();
     return json({document:{id,title:String(b.title||"无标题文档"),body:String(b.body||""),created_at:now,updated_at:now,share_token:null,is_shared:0}},201);
   }
-  const docMatch=path.match(/^\/api\/docs\/([0-9a-f-]+)$/i);
+  const shareDocMatch=path.match(/^\\/api\\/docs\\/([0-9a-f-]+)\\/share$/i);\n  const docMatch=path.match(/^\/api\/docs\/([0-9a-f-]+)$/i);
   if(docMatch && method==="PUT") {
     if(!user) return json({error:"请先登录。"},401);
     const b=await readJson(req), now=Date.now();
@@ -72,9 +72,9 @@ async function handle(req, env) {
   if(shareDocMatch && method==="POST") {
     if(!user) return json({error:"请先登录。"},401);
     const token=randomHex(24);
-    const result=await env.DB.prepare("UPDATE documents SET share_token=COALESCE(share_token,?),is_shared=1,updated_at=updated_at WHERE id=? AND owner_id=?").bind(token,docMatch[1],user.id).run();
+    const result=await env.DB.prepare("UPDATE documents SET share_token=COALESCE(share_token,?),is_shared=1,updated_at=updated_at WHERE id=? AND owner_id=?").bind(token,shareDocMatch[1],user.id).run();
     if(!result.meta.changes) return json({error:"文档不存在或无权分享。"},404);
-    const doc=await env.DB.prepare("SELECT id,title,body,share_token,is_shared,created_at,updated_at FROM documents WHERE id=? AND owner_id=?").bind(docMatch[1],user.id).first();
+    const doc=await env.DB.prepare("SELECT id,title,body,share_token,is_shared,created_at,updated_at FROM documents WHERE id=? AND owner_id=?").bind(shareDocMatch[1],user.id).first();
     return json({document:doc});
   }
   const sharedMatch=path.match(/^\/api\/share\/([a-f0-9]{48})$/i);
