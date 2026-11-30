@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb"><meta name="description" content="尤湖沿云文档：在线编辑、自动保存，固定链接分享。">
+<title>尤湖沿云文档</title><link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app">
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark">Y</span><span>尤湖沿云文档<small>YOUHUYAN CLOUD DOCS</small></span></a><div id="topStatus" class="top-status">安全的个人空间</div></header>
+<main>
+<section id="authView" class="auth-wrap">
+<div class="intro"><span class="eyebrow">YOUR WORDS, ALWAYS IN SYNC</span><h1>把想法写下来，<br><em>让分享始终保持最新。</em></h1><p>你的文档保存在云端。编辑一次，分享链接就自动呈现最新内容。</p><div class="feature-row"><span>✓ 自动保存</span><span>✓ 固定分享链接</span><span>✓ 默认仅查看</span></div></div>
+<div class="auth-card"><div class="auth-tabs"><button id="loginTab" class="tab active">登录</button><button id="signupTab" class="tab">注册账号</button></div><form id="authForm"><label>邮箱地址<input id="email" type="email" autocomplete="email" placeholder="name@example.com" required></label><label>密码<input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="至少 6 位" required></label><button class="primary wide" id="authSubmit">登录</button></form><p id="authMessage" class="message" aria-live="polite">登录后即可创建和管理自己的文档。</p></div>
+</section>
+<section id="workspace" hidden>
+<div class="workspace-head"><div><span class="eyebrow">YOUR WORKSPACE</span><h1>我的文档</h1><p>内容自动保存到云端，分享链接始终显示最新版本。</p></div><div class="head-actions"><span id="userEmail" class="user-email"></span><button id="signOut" class="ghost">退出</button><button id="newDoc" class="primary">＋ 新建文档</button></div></div>
+<div id="docGrid" class="doc-grid"></div>
+<div id="emptyState" class="empty" hidden><div class="empty-icon">文</div><h2>从第一篇文档开始</h2><p>创建文档后即可编辑，并生成只读分享链接。</p><button class="primary" id="emptyCreate">创建第一篇文档</button></div>
+</section>
+<section id="editorView" hidden>
+<div class="editor-toolbar"><button id="backHome" class="ghost">← 我的文档</button><div class="toolbar-right"><span id="saveStatus" class="save-status">云端自动保存</span><button id="shareBtn" class="primary">分享</button></div></div>
+<div class="editor-paper"><input id="docTitle" class="doc-title" maxlength="180" placeholder="无标题文档" aria-label="文档标题"><div class="paper-meta">仅你可以编辑 · 分享链接默认仅查看</div><textarea id="docBody" class="doc-body" placeholder="从这里开始写下你的内容……"></textarea></div>
+<div class="editor-foot"><span id="charCount">0 字</span><span>你的修改会自动同步到云端</span></div>
+</section>
+<section id="shareView" hidden class="share-wrap"><div class="share-head"><a class="brand" href="./"><span class="brand-mark">Y</span><span>尤湖沿云文档<small>SHARED DOCUMENT</small></span></a><span class="readonly-pill">只读分享</span></div><article class="shared-paper"><div class="paper-meta">尤湖沿云文档 · 分享阅读</div><h1 id="sharedTitle">正在加载文档…</h1><div id="sharedBody" class="shared-body"></div><div class="shared-updated" id="sharedUpdated"></div></article><p class="share-note">此链接仅供查看，编辑权限仅属于文档所有者。</p></section>
+</main><footer>© <span id="year"></span> 尤湖沿科技 · 尤湖沿云文档</footer>
+</div>
+<div id="shareDialog" class="modal" hidden><div class="modal-card"><button id="closeModal" class="modal-close" aria-label="关闭">×</button><span class="eyebrow">SHARE LINK</span><h2>分享这篇文档</h2><p>任何获得链接的人都可以查看最新内容，但不能修改。</p><div class="share-url-row"><input id="shareUrl" readonly><button id="copyShare" class="primary">复制链接</button></div><div id="shareMessage" class="message"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./config.js"></script><script src="./app.js"></script>
+</body></html>
