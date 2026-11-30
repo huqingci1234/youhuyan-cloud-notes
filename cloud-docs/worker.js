@@ -60,6 +60,7 @@ async function handle(req, env) {
     await env.DB.prepare("INSERT INTO documents(id,owner_id,title,body,created_at,updated_at) VALUES(?,?,?,?,?,?)").bind(id,user.id,String(b.title||"无标题文档").slice(0,180),String(b.body||""),now,now).run();
     return json({document:{id,title:String(b.title||"无标题文档"),body:String(b.body||""),created_at:now,updated_at:now,share_token:null,is_shared:0}},201);
   }
+  const docMatch=path.match(/^\/api\/docs\/([0-9a-f-]+)$/i);
   const shareDocMatch=path.match(/^\/api\/docs\/([0-9a-f-]+)\/share$/i);
   if(docMatch && method==="PUT") {
     if(!user) return json({error:"请先登录。"},401);
