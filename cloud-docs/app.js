@@ -16,11 +16,47 @@ $("signOut").onclick=async()=>{try{await api("/logout",{method:"POST"})}catch{}t
 $("newDoc").onclick=$("emptyCreate").onclick=async()=>{try{const r=await api("/docs",{method:"POST",body:JSON.stringify({title:"无标题文档",body:""})});docs.unshift(r.document);openEditor(r.document)}catch(e){alert("创建失败："+e.message)}};
 async function loadDocs(){try{const r=await api("/docs");docs=r.documents||[];renderDocs()}catch(e){alert("读取文档失败："+e.message)}}
 function renderDocs(){const grid=$("docGrid");grid.innerHTML="";show("emptyState",docs.length===0);docs.forEach(d=>{const card=document.createElement("button");card.className="doc-card";card.type="button";const icon=document.createElement("div");icon.className="doc-icon";icon.textContent="文";const h=document.createElement("h3");h.textContent=d.title||"无标题文档";const p=document.createElement("p");p.textContent=(d.body||"还没有内容，点击开始编辑。").slice(0,90);const small=document.createElement("small");small.textContent="最近修改："+dateText(d.updated_at);card.append(icon,h,p,small);card.onclick=()=>openEditor(d);grid.append(card)})}
-function openEditor(d){activeDoc=d;$("docTitle").value=d.title||"";$("docBody").value=d.body||"";say("charCount",Array.from($("docBody").value).length+" 字");say("saveStatus","已同步");show("workspace",false);show("editorView",true);window.scrollTo(0,0)}
-$("backHome").onclick=async()=>{clearTimeout(saveTimer);await saveDoc();show("editorView",false);show("workspace",true);await loadDocs()};
-function scheduleSave(){say("saveStatus","正在保存…");say("charCount",Array.from($("docBody").value).length+" 字");clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saving=saving.then(saveDoc)},700)}
+function openEditor(d){
+  activeDoc=d;
+  let title=d.title||"",body=d.body||"";
+  try{
+    const pending=JSON.parse(localStorage.getItem("yhy_pending_"+d.id)||"null");
+    if(pending && Number(pending.updated_at||0)>Number(d.updated_at||0)){
+      if(confirm("发现这篇文档有一份尚未确认同步的本机暂存内容，是否恢复？")){
+        title=pending.title||"";body=pending.body||"";
+      }else{localStorage.removeItem("yhy_pending_"+d.id)}
+    }
+  }catch{}
+  $("docTitle").value=title;$("docBody").value=body;
+  say("charCount",Array.from(body).length+" 字");
+  say("saveStatus",title!== (d.title||"") || body!==(d.body||"") ? "已恢复本机暂存，等待同步" : "已同步");
+  show("workspace",false);show("editorView",true);window.scrollTo(0,0);
+  if(title!==(d.title||"") || body!==(d.body||""))scheduleSave();
+}
+$("backHome").onclick=async()=>{clearTimeout(saveTimer);await saving;const ok=await saveDoc();if(!ok){alert("云端保存失败，文档仍保留在本机暂存中。请检查网络后重试，不要关闭页面。");return}show("editorView",false);show("workspace",true);await loadDocs()};
+function scheduleSave(){
+  say("saveStatus","正在同步…");
+  say("charCount",Array.from($("docBody").value).length+" 字");
+  try{localStorage.setItem("yhy_pending_"+activeDoc.id,JSON.stringify({title:$("docTitle").value,body:$("docBody").value,updated_at:Date.now()}));say("saveStatus","本机已暂存 · 正在同步云端")}
+  catch{say("saveStatus","本机暂存失败，请勿关闭页面")}
+  clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saving=saving.then(saveDoc)},700)
+}
 $("docTitle").addEventListener("input",scheduleSave);$("docBody").addEventListener("input",scheduleSave);
-async function saveDoc(){if(!activeDoc)return;const id=activeDoc.id,title=$("docTitle").value.trim()||"无标题文档",body=$("docBody").value;try{const r=await api("/docs/"+id,{method:"PUT",body:JSON.stringify({title,body})});activeDoc=r.document;const i=docs.findIndex(d=>d.id===id);if(i>=0)docs[i]=r.document;say("saveStatus","已保存到云端 · "+new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}))}catch(e){say("saveStatus","保存失败："+e.message)}}
+async function saveDoc(){
+  if(!activeDoc)return true;
+  const id=activeDoc.id,title=$("docTitle").value.trim()||"无标题文档",body=$("docBody").value;
+  try{
+    const r=await api("/docs/"+id,{method:"PUT",body:JSON.stringify({title,body})});
+    if(activeDoc&&activeDoc.id===id)activeDoc=r.document;
+    const i=docs.findIndex(d=>d.id===id);if(i>=0)docs[i]=r.document;
+    try{
+      const pending=JSON.parse(localStorage.getItem("yhy_pending_"+id)||"null");
+      if(pending && pending.title===title && pending.body===body)localStorage.removeItem("yhy_pending_"+id);
+    }catch{}
+    say("saveStatus","已保存到云端 · "+new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}));
+    return true;
+  }catch(e){say("saveStatus","云端保存失败 · 本机暂存未删除");return false}
+}
 
 let selectedVersion=null;
 $("historyBtn").onclick=async()=>{await openHistory()};
@@ -71,7 +107,7 @@ $("restoreVersion").onclick=async()=>{
     show("historyDialog",false);
   }catch(e){alert("恢复失败："+e.message);btn.disabled=false}
 };
-$("shareBtn").onclick=async()=>{clearTimeout(saveTimer);await saveDoc();try{const r=await api("/docs/"+activeDoc.id+"/share",{method:"POST"});activeDoc=r.document;const url=new URL(location.href);url.search="";url.searchParams.set("share",activeDoc.share_token);$("shareUrl").value=url.toString();show("shareDialog",true)}catch(e){alert("生成分享链接失败："+e.message)}};
+$("shareBtn").onclick=async()=>{clearTimeout(saveTimer);await saving;const ok=await saveDoc();if(!ok){alert("文档尚未成功保存到云端，暂时不能生成分享链接。请检查网络后重试。");return}try{const r=await api("/docs/"+activeDoc.id+"/share",{method:"POST"});activeDoc=r.document;const url=new URL(location.href);url.search="";url.searchParams.set("share",activeDoc.share_token);$("shareUrl").value=url.toString();show("shareDialog",true)}catch(e){alert("生成分享链接失败："+e.message)}};
 $("closeModal").onclick=()=>show("shareDialog",false);$("shareDialog").addEventListener("click",e=>{if(e.target===$("shareDialog"))show("shareDialog",false)});
 $("copyShare").onclick=async()=>{try{await navigator.clipboard.writeText($("shareUrl").value);say("shareMessage","链接已复制，可以发送给别人查看。")}catch{$("shareUrl").select();say("shareMessage","请长按上方链接并复制。")}};
 async function loadShared(){const fetchOne=async()=>{try{const r=await api("/share/"+shareToken);const row=r.document;say("sharedTitle",row.title||"无标题文档");$("sharedBody").textContent=row.body||"（暂无正文）";say("sharedUpdated","最后更新："+dateText(row.updated_at));document.title=(row.title||"分享文档")+"｜尤湖沿云文档"}catch(e){say("sharedTitle","文档不存在或分享已关闭");$("sharedBody").textContent="请确认分享链接是否完整，或联系文档所有者。"}};await fetchOne();setInterval(fetchOne,8000)}
