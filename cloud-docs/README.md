@@ -3,8 +3,8 @@
 本项目使用 Cloudflare Workers + D1，不依赖 Supabase。
 
 ## 功能
-- 邮箱注册、登录和退出（密码使用 PBKDF2-SHA256 哈希，登录令牌只以 SHA-256 哈希形式存入数据库）
-- 用户只能读取和编辑自己的文档
+- 仅允许配置的作者邮箱注册、登录和退出（密码使用 PBKDF2-SHA256 哈希，登录令牌只以 SHA-256 哈希形式存入数据库）
+- 只有作者本人可以读取和编辑文档；访客无需账号，只能通过分享链接阅读
 - 自动保存；固定分享 token 对应同一文档，更新后分享页自动显示最新内容
 - 分享页匿名只读
 - 手机、电脑自适应页面
@@ -31,7 +31,7 @@ npx wrangler deploy
 
 首次启用需要在 Cloudflare Worker 的 Settings → Variables and Secrets 中配置：
 - Secret：`GITHUB_TOKEN`，使用仅对本仓库有 Contents: Read and write 权限的 Fine-grained personal access token。
-- Variable：`PUBLISHER_EMAIL`，填写允许发布文章的作者登录邮箱。其他注册用户不能发布。
+- Variable：`PUBLISHER_EMAIL`，填写唯一作者登录邮箱。只有这个邮箱可以注册、登录和发布，其他邮箱无法创建账号。
 - Variable（可选）：`PUBLIC_SITE_URL`，填写公开文章网站首页地址；发布成功后 APP 会返回该网站的文章链接。未设置时返回 GitHub 文件链接。
 
 修改 Worker 密钥后重新部署。不要把 GitHub Token 写入 `config.js`、前端代码或提交到仓库。
