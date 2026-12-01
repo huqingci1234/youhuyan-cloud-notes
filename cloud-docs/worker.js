@@ -28,6 +28,8 @@ async function handle(req, env) {
   if(path==="/api/register" && method==="POST") {
     const b=await readJson(req), email=String(b.email||"").trim().toLowerCase(), password=String(b.password||"");
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8||password.length>200) return json({error:"请输入有效邮箱，密码至少 8 位。"},400);
+    if(!env.PUBLISHER_EMAIL) return json({error:"作者账号尚未配置，请先完成后端作者邮箱设置。"},503);
+    if(email!==String(env.PUBLISHER_EMAIL).trim().toLowerCase()) return json({error:"此平台仅开放作者本人注册。"},403);
     const exists=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
     if(exists) return json({error:"该邮箱已经注册，请直接登录。"},409);
     const id=crypto.randomUUID(), salt=randomHex(16), digest=await passwordHash(password,salt);
@@ -36,6 +38,7 @@ async function handle(req, env) {
   }
   if(path==="/api/login" && method==="POST") {
     const b=await readJson(req), email=String(b.email||"").trim().toLowerCase(), password=String(b.password||"");
+    if(!env.PUBLISHER_EMAIL || email!==String(env.PUBLISHER_EMAIL).trim().toLowerCase()) return json({error:"邮箱或密码不正确。"},401);
     const user=await env.DB.prepare("SELECT id,email,password_salt,password_hash FROM users WHERE email=?").bind(email).first();
     if(!user) return json({error:"邮箱或密码不正确。"},401);
     const digest=await passwordHash(password,user.password_salt);
