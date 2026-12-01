@@ -1,53 +1,70 @@
 name: Build 尤湖沿云文档 Android APK
+
 on:
   push:
-    branches: [main]
+    branches: [simple-publisher-v2]
     paths:
-      - "cloud-docs/**"
-      - "package.json"
-      - "package-lock.json"
+      - "index.html"
+      - "app.js"
+      - "styles.css"
+      - "manifest.json"
+      - "sw.js"
+      - "articles/**"
       - "capacitor.config.json"
+      - "package.json"
       - ".github/workflows/android-apk.yml"
   workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
-  group: android-apk
+  group: android-apk-simple-publisher
   cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
+
       - name: Install dependencies
         run: npm install
-      - name: Prepare cloud docs app
+
+      - name: Bundle website into the app
         run: |
-          mkdir -p www
-          cp -R cloud-docs/. www/
+          mkdir -p www/articles
+          cp index.html app.js styles.css manifest.json sw.js www/
+          if [ -d articles ]; then cp -R articles/. www/articles/; fi
+
       - name: Generate Android project
         run: npx cap add android
-      - name: Sync web app into Android
+
+      - name: Sync bundled website
         run: npx cap sync android
-      - name: Build debug APK
+
+      - name: Build installable APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-      - name: Upload installable APK
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: youhuyan-cloud-docs-android-debug
+          name: youhuyan-cloud-docs-android-simple-v2
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
