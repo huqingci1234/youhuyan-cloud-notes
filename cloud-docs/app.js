@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id), API=(window.YHY_API_BASE||"").replace(/\/$/,"");
-const params=new URLSearchParams(location.search),shareToken=params.get("share");
+const params=new URLSearchParams(location.search),pathParts=location.pathname.split("/").filter(Boolean),shareToken=params.get("share")||(pathParts[0]==="n"?pathParts[1]:null);
 let token=localStorage.getItem("yhy_session")||"",user=null,docs=[],activeDoc=null,saveTimer=null,mode="login",saving=Promise.resolve();
 const show=(id,on)=>$(id).hidden=!on, say=(id,msg)=>$(id).textContent=msg;
 const dateText=v=>new Date(Number(v)).toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
@@ -37,7 +37,7 @@ $("publishBtn").onclick=async()=>{
   }catch(e){say("publishMessage","发布失败："+e.message)}
   finally{btn.disabled=false}
 };
-$("shareBtn").onclick=async()=>{clearTimeout(saveTimer);await saveDoc();try{const r=await api("/docs/"+activeDoc.id+"/share",{method:"POST"});activeDoc=r.document;const url=new URL(location.href);url.search="";url.searchParams.set("share",activeDoc.share_token);$("shareUrl").value=url.toString();show("shareDialog",true)}catch(e){alert("生成分享链接失败："+e.message)}};
+$("shareBtn").onclick=async()=>{clearTimeout(saveTimer);await saveDoc();try{const r=await api("/docs/"+activeDoc.id+"/share",{method:"POST"});activeDoc=r.document;const url=new URL(location.origin);url.pathname="/n/"+activeDoc.share_token;url.search="";url.hash="";$("shareUrl").value=url.toString();show("shareDialog",true)}catch(e){alert("生成分享链接失败："+e.message)}};
 $("closeModal").onclick=()=>show("shareDialog",false);$("shareDialog").addEventListener("click",e=>{if(e.target===$("shareDialog"))show("shareDialog",false)});
 $("copyShare").onclick=async()=>{try{await navigator.clipboard.writeText($("shareUrl").value);say("shareMessage","链接已复制，可以发送给别人查看。")}catch{$("shareUrl").select();say("shareMessage","请长按上方链接并复制。")}};
 async function loadShared(){const fetchOne=async()=>{try{const r=await api("/share/"+shareToken);const row=r.document;say("sharedTitle",row.title||"无标题文档");$("sharedBody").textContent=row.body||"（暂无正文）";say("sharedUpdated","最后更新："+dateText(row.updated_at));document.title=(row.title||"分享文档")+"｜尤湖沿云文档"}catch(e){say("sharedTitle","文档不存在或分享已关闭");$("sharedBody").textContent="请确认分享链接是否完整，或联系文档所有者。"}};await fetchOne();setInterval(fetchOne,8000)}
