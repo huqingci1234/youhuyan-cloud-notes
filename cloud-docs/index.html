@@ -14,12 +14,12 @@
 <div class="auth-card"><div class="auth-tabs"><button id="loginTab" class="tab active">登录</button><button id="signupTab" class="tab">注册账号</button></div><form id="authForm"><label>邮箱地址<input id="email" type="email" autocomplete="email" placeholder="name@example.com" required></label><label>密码<input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="至少 8 位" required></label><button class="primary wide" id="authSubmit">登录</button></form><p id="authMessage" class="message" aria-live="polite">登录后即可创建和管理自己的文档。</p></div>
 </section>
 <section id="workspace" hidden>
-<div class="workspace-head"><div><span class="eyebrow">YOUR WORKSPACE</span><h1>我的文档</h1><p>内容自动保存到云端，分享链接始终显示最新版本。</p></div><div class="head-actions"><span id="userEmail" class="user-email"></span><button id="signOut" class="ghost">退出</button><button id="newDoc" class="primary">＋ 新建文档</button></div></div>
+<div class="workspace-head"><div><span class="eyebrow">YOUR WORKSPACE</span><h1>我的文档</h1><p>内容自动保存到云端，分享链接始终显示最新版本。</p></div><div class="head-actions"><span id="userEmail" class="user-email"></span><button id="signOut" class="ghost">退出</button><button id="exportBackup" class="ghost">导出备份</button><button id="newDoc" class="primary">＋ 新建文档</button></div></div>
 <div id="docGrid" class="doc-grid"></div>
 <div id="emptyState" class="empty" hidden><div class="empty-icon">文</div><h2>从第一篇文档开始</h2><p>创建文档后即可编辑，并生成只读分享链接。</p><button class="primary" id="emptyCreate">创建第一篇文档</button></div>
 </section>
 <section id="editorView" hidden>
-<div class="editor-toolbar"><button id="backHome" class="ghost">← 我的文档</button><div class="toolbar-right"><span id="saveStatus" class="save-status">云端自动保存</span><button id="shareBtn" class="primary">分享</button></div></div>
+<div class="editor-toolbar"><button id="backHome" class="ghost">← 我的文档</button><div class="toolbar-right"><span id="saveStatus" class="save-status">云端自动保存</span><button id="historyBtn" class="ghost">历史版本</button><button id="shareBtn" class="primary">分享</button></div></div>
 <div class="editor-paper"><input id="docTitle" class="doc-title" maxlength="180" placeholder="无标题文档" aria-label="文档标题"><div class="paper-meta">仅你可以编辑 · 分享链接默认仅查看</div><textarea id="docBody" class="doc-body" placeholder="从这里开始写下你的内容……"></textarea></div>
 <div class="editor-foot"><span id="charCount">0 字</span><span>你的修改会自动同步到云端</span></div>
 </section>
@@ -27,5 +27,6 @@
 </main><footer>© <span id="year"></span> 尤湖沿科技 · 尤湖沿云文档</footer>
 </div>
 <div id="shareDialog" class="modal" hidden><div class="modal-card"><button id="closeModal" class="modal-close" aria-label="关闭">×</button><span class="eyebrow">SHARE LINK</span><h2>分享这篇文档</h2><p>任何获得链接的人都可以查看最新内容，但不能修改。</p><div class="share-url-row"><input id="shareUrl" readonly><button id="copyShare" class="primary">复制链接</button></div><div id="shareMessage" class="message"></div></div></div>
+<div id="historyDialog" class="modal" hidden><div class="modal-card history-modal"><button id="closeHistory" class="modal-close" aria-label="关闭">×</button><span class="eyebrow">VERSION HISTORY</span><h2>历史版本</h2><p>每次保存内容发生变化时，系统会保留修改前的版本，最多保留最近 50 个版本。</p><div class="history-layout"><div id="historyList" class="history-list">正在读取历史版本…</div><div class="history-preview-wrap"><strong id="historyPreviewTitle">版本预览</strong><pre id="historyPreview" class="history-preview">选择一个版本查看内容。</pre></div></div><button id="restoreVersion" class="primary wide" disabled>恢复此版本</button></div></div>
 <script src="./config.js"></script><script src="./app.js"></script>
 </body></html>

@@ -24,3 +24,15 @@ CREATE TABLE IF NOT EXISTS documents (
 );
 CREATE INDEX IF NOT EXISTS documents_owner_updated_idx ON documents(owner_id,updated_at DESC);
 CREATE INDEX IF NOT EXISTS documents_share_idx ON documents(share_token,is_shared);
+
+-- Revision history: preserve previous content before every meaningful cloud save.
+CREATE TABLE IF NOT EXISTS document_versions (
+  id TEXT PRIMARY KEY,
+  document_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+  owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS document_versions_lookup_idx
+  ON document_versions(document_id, owner_id, created_at DESC);
