@@ -65,8 +65,19 @@ async function handle(req, env) {
   if(docMatch && method==="PUT") {
     if(!user) return json({error:"请先登录。"},401);
     const b=await readJson(req), now=Date.now();
-    const result=await env.DB.prepare("UPDATE documents SET title=?,body=?,updated_at=? WHERE id=? AND owner_id=?").bind(String(b.title||"无标题文档").slice(0,180),String(b.body||""),now,docMatch[1],user.id).run();
-    if(!result.meta.changes) return json({error:"文档不存在或无权编辑。"},404);
+    const title=String(b.title||"无标题文档").slice(0,180), body=String(b.body||"");
+    const previous=await env.DB.prepare("SELECT id,title,body FROM documents WHERE id=? AND owner_id=?").bind(docMatch[1],user.id).first();
+    if(!previous) return json({error:"文档不存在或无权编辑。"},404);
+    if(previous.title!==title || previous.body!==body) {
+      const versionId=crypto.randomUUID();
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO document_versions(id,document_id,owner_id,title,body,created_at) VALUES(?,?,?,?,?,?)").bind(versionId,docMatch[1],user.id,previous.title,previous.body,now),
+        env.DB.prepare("UPDATE documents SET title=?,body=?,updated_at=? WHERE id=? AND owner_id=?").bind(title,body,now,docMatch[1],user.id),
+        env.DB.prepare("DELETE FROM document_versions WHERE document_id=? AND owner_id=? AND id NOT IN (SELECT id FROM document_versions WHERE document_id=? AND owner_id=? ORDER BY created_at DESC LIMIT 50)").bind(docMatch[1],user.id,docMatch[1],user.id)
+      ]);
+    } else {
+      await env.DB.prepare("UPDATE documents SET updated_at=? WHERE id=? AND owner_id=?").bind(now,docMatch[1],user.id).run();
+    }
     const doc=await env.DB.prepare("SELECT id,title,body,share_token,is_shared,created_at,updated_at FROM documents WHERE id=? AND owner_id=?").bind(docMatch[1],user.id).first();
     return json({document:doc});
   }
@@ -76,6 +87,35 @@ async function handle(req, env) {
     const result=await env.DB.prepare("UPDATE documents SET share_token=COALESCE(share_token,?),is_shared=1,updated_at=updated_at WHERE id=? AND owner_id=?").bind(token,shareDocMatch[1],user.id).run();
     if(!result.meta.changes) return json({error:"文档不存在或无权分享。"},404);
     const doc=await env.DB.prepare("SELECT id,title,body,share_token,is_shared,created_at,updated_at FROM documents WHERE id=? AND owner_id=?").bind(shareDocMatch[1],user.id).first();
+    return json({document:doc});
+  }
+  const versionsMatch=path.match(/^\/api\/docs\/([0-9a-f-]+)\/versions$/i);
+  if(versionsMatch && method==="GET") {
+    if(!user) return json({error:"请先登录。"},401);
+    const owned=await env.DB.prepare("SELECT id FROM documents WHERE id=? AND owner_id=?").bind(versionsMatch[1],user.id).first();
+    if(!owned) return json({error:"文档不存在或无权查看。"},404);
+    const {results}=await env.DB.prepare("SELECT id,title,created_at FROM document_versions WHERE document_id=? AND owner_id=? ORDER BY created_at DESC LIMIT 50").bind(versionsMatch[1],user.id).all();
+    return json({versions:results||[]});
+  }
+  const versionMatch=path.match(/^\/api\/docs\/([0-9a-f-]+)\/versions\/([0-9a-f-]+)$/i);
+  if(versionMatch && method==="GET") {
+    if(!user) return json({error:"请先登录。"},401);
+    const version=await env.DB.prepare("SELECT id,title,body,created_at FROM document_versions WHERE id=? AND document_id=? AND owner_id=?").bind(versionMatch[2],versionMatch[1],user.id).first();
+    return version?json({version}):json({error:"历史版本不存在。"},404);
+  }
+  const restoreMatch=path.match(/^\/api\/docs\/([0-9a-f-]+)\/restore\/([0-9a-f-]+)$/i);
+  if(restoreMatch && method==="POST") {
+    if(!user) return json({error:"请先登录。"},401);
+    const current=await env.DB.prepare("SELECT id,title,body FROM documents WHERE id=? AND owner_id=?").bind(restoreMatch[1],user.id).first();
+    const target=await env.DB.prepare("SELECT title,body FROM document_versions WHERE id=? AND document_id=? AND owner_id=?").bind(restoreMatch[2],restoreMatch[1],user.id).first();
+    if(!current || !target) return json({error:"文档或历史版本不存在。"},404);
+    const now=Date.now();
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO document_versions(id,document_id,owner_id,title,body,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),restoreMatch[1],user.id,current.title,current.body,now),
+      env.DB.prepare("UPDATE documents SET title=?,body=?,updated_at=? WHERE id=? AND owner_id=?").bind(target.title,target.body,now,restoreMatch[1],user.id),
+      env.DB.prepare("DELETE FROM document_versions WHERE document_id=? AND owner_id=? AND id NOT IN (SELECT id FROM document_versions WHERE document_id=? AND owner_id=? ORDER BY created_at DESC LIMIT 50)").bind(restoreMatch[1],user.id,restoreMatch[1],user.id)
+    ]);
+    const doc=await env.DB.prepare("SELECT id,title,body,share_token,is_shared,created_at,updated_at FROM documents WHERE id=? AND owner_id=?").bind(restoreMatch[1],user.id).first();
     return json({document:doc});
   }
   const sharedMatch=path.match(/^\/api\/share\/([a-f0-9]{48})$/i);
