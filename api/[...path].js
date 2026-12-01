@@ -33,7 +33,7 @@ export default async function handler(req, res) {
     if (path === "/api/register" && req.method === "POST") {
       const b=body(req), email=String(b.email||"").trim().toLowerCase(), password=String(b.password||"");
       const at=email.indexOf("@");
-      if (at<1 || email.indexOf(".",at)<at+2 || email.includes(" ") || email.includes("\\t") || password.length<8 || password.length>200) return send(res,400,{error:"请输入有效邮箱，密码至少 8 位。"});
+      if (at<1 || email.indexOf(".",at)<at+2 || email.includes(" ") || email.includes(String.fromCharCode(9)) || password.length<8 || password.length>200) return send(res,400,{error:"请输入有效邮箱，密码至少 8 位。"});
       if (!process.env.PUBLISHER_EMAIL) return send(res,503,{error:"作者邮箱尚未配置，请先完成 Vercel 环境变量设置。"});
       if (email!==process.env.PUBLISHER_EMAIL.trim().toLowerCase()) return send(res,403,{error:"此平台仅开放作者本人注册。"});
       const exists=await pool.query("SELECT id FROM users WHERE email=$1",[email]);
