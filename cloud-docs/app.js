@@ -12,6 +12,19 @@ $("loginTab").onclick=()=>setMode("login");$("signupTab").onclick=()=>setMode("s
 function setMode(m){mode=m;$("loginTab").classList.toggle("active",m==="login");$("signupTab").classList.toggle("active",m==="signup");say("authSubmit",m==="login"?"登录":"创建账号");say("authMessage",m==="login"?"登录后即可创建和管理自己的文档。":"注册账号后即可开始使用，密码至少 8 位。");$("password").minLength=8}
 $("authForm").onsubmit=async e=>{e.preventDefault();const btn=$("authSubmit");btn.disabled=true;say("authMessage","正在处理…");try{const result=await api(mode==="login"?"/login":"/register",{method:"POST",body:JSON.stringify({email:$("email").value.trim(),password:$("password").value})});token=result.token;user=result.user;localStorage.setItem("yhy_session",token);renderAuth()}catch(err){say("authMessage",err.message)}finally{btn.disabled=false}};
 function renderAuth(){show("authView",!user);show("workspace",!!user);show("editorView",false);if(user){say("userEmail",user.email);loadDocs()}}
+$("exportBackup").onclick=async()=>{
+  const btn=$("exportBackup");btn.disabled=true;btn.textContent="正在准备…";
+  try{
+    const r=await api("/docs");
+    const payload={format:"youhuyan-cloud-docs-backup-v1",exported_at:new Date().toISOString(),documents:r.documents||[]};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="尤湖沿云文档备份-"+new Date().toISOString().slice(0,10)+".json";
+    document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+    alert("备份文件已生成，请妥善保存到手机或电脑。");
+  }catch(e){alert("备份导出失败："+e.message)}
+  finally{btn.disabled=false;btn.textContent="导出备份"}
+};
 $("signOut").onclick=async()=>{try{await api("/logout",{method:"POST"})}catch{}token="";user=null;localStorage.removeItem("yhy_session");renderAuth()};
 $("newDoc").onclick=$("emptyCreate").onclick=async()=>{try{const r=await api("/docs",{method:"POST",body:JSON.stringify({title:"无标题文档",body:""})});docs.unshift(r.document);openEditor(r.document)}catch(e){alert("创建失败："+e.message)}};
 async function loadDocs(){try{const r=await api("/docs");docs=r.documents||[];renderDocs()}catch(e){alert("读取文档失败："+e.message)}}
