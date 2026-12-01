@@ -25,6 +25,17 @@ npx wrangler d1 execute youhuyan-cloud-docs --remote --file=cloud-docs/schema.sq
 npx wrangler deploy
 ```
 
+## APP 内发布文章到 GitHub
+
+编辑器里的「发布新文章」会把标题和正文直接提交到本仓库的 `articles/` 目录，访客仍然无需 GitHub 账号。GitHub 凭据只保存在 Cloudflare Worker，不会放进 APP 或网页源码。
+
+首次启用需要在 Cloudflare Worker 的 Settings → Variables and Secrets 中配置：
+- Secret：`GITHUB_TOKEN`，使用仅对本仓库有 Contents: Read and write 权限的 Fine-grained personal access token。
+- Variable：`PUBLISHER_EMAIL`，填写允许发布文章的作者登录邮箱。其他注册用户不能发布。
+- Variable（可选）：`PUBLIC_SITE_URL`，填写公开文章网站首页地址；发布成功后 APP 会返回该网站的文章链接。未设置时返回 GitHub 文件链接。
+
+修改 Worker 密钥后重新部署。不要把 GitHub Token 写入 `config.js`、前端代码或提交到仓库。
+
 ## 安卓
 Android 工作流从 `cloud-docs/` 复制同一套网页，避免打包仓库根目录的旧版页面。原生 APK 需要配置部署后的 API 域名；网页在 Cloudflare 同域部署时 API 使用相对路径。
 
