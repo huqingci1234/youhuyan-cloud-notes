@@ -83,6 +83,28 @@ async function handle(req, env) {
     const doc=await env.DB.prepare("SELECT title,body,updated_at FROM documents WHERE share_token=? AND is_shared=1").bind(sharedMatch[1]).first();
     return doc?json({document:doc}):json({error:"文档不存在或分享已关闭。"},404);
   }
+  if(path==="/api/publish" && method==="POST") {
+    if(!user) return json({error:"请先登录。"},401);
+    if(!env.GITHUB_TOKEN || !env.PUBLISHER_EMAIL) return json({error:"发布服务尚未配置，请联系管理员完成 Cloudflare 密钥设置。"},503);
+    if(user.email.toLowerCase()!==String(env.PUBLISHER_EMAIL).toLowerCase()) return json({error:"当前账号没有发布权限。"},403);
+    const b=await readJson(req), title=String(b.title||"").trim().slice(0,180), body=String(b.body||"");
+    if(!title || !body.trim()) return json({error:"标题和正文不能为空。"},400);
+    if(body.length>500000) return json({error:"文章内容过长，请适当缩短。"},413);
+    const now=new Date(), date=now.toISOString().slice(0,10), stamp=now.toISOString().replace(/[-:TZ.]/g,"").slice(0,14);
+    const slug=title.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g,"-").replace(/^-|-$/g,"").slice(0,60)||"article";
+    const filename=date+"-"+stamp+"-"+slug+".md";
+    const markdown="---\\ntitle: "+JSON.stringify(title)+"\\ndate: "+date+"\\n---\\n\\n"+body+"\\n";
+    const bytes=enc.encode(markdown);let binary="";for(const byte of bytes)binary+=String.fromCharCode(byte);
+    const gh=await fetch("https://api.github.com/repos/huqingci1234/youhuyan-cloud-notes/contents/articles/"+encodeURIComponent(filename),{
+      method:"PUT",headers:{authorization:"Bearer "+env.GITHUB_TOKEN,"accept":"application/vnd.github+json","content-type":"application/json","x-github-api-version":"2022-11-28","user-agent":"youhuyan-cloud-docs"},
+      body:JSON.stringify({message:"Publish article: "+title,content:btoa(binary),branch:"main"})
+    });
+    const result=await gh.json();
+    if(!gh.ok) return json({error:result.message||"GitHub 提交失败，请稍后重试。"},502);
+    const githubUrl="https://github.com/huqingci1234/youhuyan-cloud-notes/blob/main/articles/"+encodeURIComponent(filename);
+    const publicUrl=env.PUBLIC_SITE_URL?String(env.PUBLIC_SITE_URL).replace(/\\/$/,"")+"/?article="+encodeURIComponent(filename):"";
+    return json({ok:true,filename,github_url:githubUrl,public_url:publicUrl||githubUrl,commit_url:result.commit?.html_url||githubUrl},201);
+  }
   return json({error:"未找到接口。"},404);
 }
 export default {
