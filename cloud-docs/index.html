@@ -14,7 +14,7 @@
 <div class="auth-card"><div class="auth-tabs"><button id="loginTab" class="tab active">登录</button><button id="signupTab" class="tab">注册账号</button></div><form id="authForm"><label>邮箱地址<input id="email" type="email" autocomplete="email" placeholder="name@example.com" required></label><label>密码<input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="至少 8 位" required></label><button class="primary wide" id="authSubmit">登录</button></form><p id="authMessage" class="message" aria-live="polite">登录后即可创建和管理自己的文档。</p></div>
 </section>
 <section id="workspace" hidden>
-<div class="workspace-head"><div><span class="eyebrow">YOUR WORKSPACE</span><h1>我的文档</h1><p>内容自动保存到云端，分享链接始终显示最新版本。</p></div><div class="head-actions"><span id="userEmail" class="user-email"></span><button id="signOut" class="ghost">退出</button><button id="newDoc" class="primary">＋ 新建文档</button></div></div>
+<div class="workspace-head"><div><span class="eyebrow">YOUR WORKSPACE</span><h1>我的文档</h1><p>内容自动保存到云端，分享链接始终显示最新版本。</p></div><div class="head-actions"><span id="userEmail" class="user-email"></span><button id="signOut" class="ghost">退出</button><button id="exportBackup" class="ghost">导出备份</button><button id="newDoc" class="primary">＋ 新建文档</button></div></div>
 <div id="docGrid" class="doc-grid"></div>
 <div id="emptyState" class="empty" hidden><div class="empty-icon">文</div><h2>从第一篇文档开始</h2><p>创建文档后即可编辑，并生成只读分享链接。</p><button class="primary" id="emptyCreate">创建第一篇文档</button></div>
 </section>
