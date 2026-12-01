@@ -64,7 +64,7 @@ async function saveDoc(){
     const i=docs.findIndex(d=>d.id===id);if(i>=0)docs[i]=r.document;
     try{
       const pending=JSON.parse(localStorage.getItem("yhy_pending_"+id)||"null");
-      if(pending && pending.title===title && pending.body===body)localStorage.removeItem("yhy_pending_"+id);
+      if(pending && String(pending.title||"").trim()===title && pending.body===body)localStorage.removeItem("yhy_pending_"+id);
     }catch{}
     say("saveStatus","已保存到云端 · "+new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}));
     return true;
@@ -113,6 +113,7 @@ $("restoreVersion").onclick=async()=>{
   try{
     const r=await api("/docs/"+activeDoc.id+"/restore/"+selectedVersion,{method:"POST"});
     activeDoc=r.document;
+    try{localStorage.removeItem("yhy_pending_"+activeDoc.id)}catch{}
     $("docTitle").value=activeDoc.title||"";
     $("docBody").value=activeDoc.body||"";
     say("charCount",Array.from($("docBody").value).length+" 字");
