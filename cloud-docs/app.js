@@ -21,6 +21,22 @@ $("backHome").onclick=async()=>{clearTimeout(saveTimer);await saveDoc();show("ed
 function scheduleSave(){say("saveStatus","正在保存…");say("charCount",Array.from($("docBody").value).length+" 字");clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saving=saving.then(saveDoc)},700)}
 $("docTitle").addEventListener("input",scheduleSave);$("docBody").addEventListener("input",scheduleSave);
 async function saveDoc(){if(!activeDoc)return;const id=activeDoc.id,title=$("docTitle").value.trim()||"无标题文档",body=$("docBody").value;try{const r=await api("/docs/"+id,{method:"PUT",body:JSON.stringify({title,body})});activeDoc=r.document;const i=docs.findIndex(d=>d.id===id);if(i>=0)docs[i]=r.document;say("saveStatus","已保存到云端 · "+new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}))}catch(e){say("saveStatus","保存失败："+e.message)}}
+$("publishBtn").onclick=async()=>{
+  clearTimeout(saveTimer); await saveDoc();
+  const title=$("docTitle").value.trim(), body=$("docBody").value;
+  if(!title){alert("请先填写文章标题。");$("docTitle").focus();return}
+  if(!body.trim()){alert("请先填写文章正文。");$("docBody").focus();return}
+  const btn=$("publishBtn");btn.disabled=true;say("publishMessage","正在发布到网站…");
+  try{
+    const r=await api("/publish",{method:"POST",body:JSON.stringify({title,body})});
+    const link=r.public_url||r.github_url;
+    $("publishMessage").innerHTML="";
+    const msg=document.createElement("span");msg.textContent="发布成功！文章已提交到 GitHub。 ";$("publishMessage").append(msg);
+    const a=document.createElement("a");a.href=link;a.target="_blank";a.rel="noopener";a.textContent="打开文章链接";$("publishMessage").append(a);
+    if(r.github_url){const br=document.createElement("br");$("publishMessage").append(br);const g=document.createElement("a");g.href=r.github_url;g.target="_blank";g.rel="noopener";g.textContent="查看 GitHub 提交";$("publishMessage").append(g)}
+  }catch(e){say("publishMessage","发布失败："+e.message)}
+  finally{btn.disabled=false}
+};
 $("shareBtn").onclick=async()=>{clearTimeout(saveTimer);await saveDoc();try{const r=await api("/docs/"+activeDoc.id+"/share",{method:"POST"});activeDoc=r.document;const url=new URL(location.href);url.search="";url.searchParams.set("share",activeDoc.share_token);$("shareUrl").value=url.toString();show("shareDialog",true)}catch(e){alert("生成分享链接失败："+e.message)}};
 $("closeModal").onclick=()=>show("shareDialog",false);$("shareDialog").addEventListener("click",e=>{if(e.target===$("shareDialog"))show("shareDialog",false)});
 $("copyShare").onclick=async()=>{try{await navigator.clipboard.writeText($("shareUrl").value);say("shareMessage","链接已复制，可以发送给别人查看。")}catch{$("shareUrl").select();say("shareMessage","请长按上方链接并复制。")}};
