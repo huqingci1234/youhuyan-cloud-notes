@@ -21,6 +21,56 @@ $("backHome").onclick=async()=>{clearTimeout(saveTimer);await saveDoc();show("ed
 function scheduleSave(){say("saveStatus","正在保存…");say("charCount",Array.from($("docBody").value).length+" 字");clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saving=saving.then(saveDoc)},700)}
 $("docTitle").addEventListener("input",scheduleSave);$("docBody").addEventListener("input",scheduleSave);
 async function saveDoc(){if(!activeDoc)return;const id=activeDoc.id,title=$("docTitle").value.trim()||"无标题文档",body=$("docBody").value;try{const r=await api("/docs/"+id,{method:"PUT",body:JSON.stringify({title,body})});activeDoc=r.document;const i=docs.findIndex(d=>d.id===id);if(i>=0)docs[i]=r.document;say("saveStatus","已保存到云端 · "+new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}))}catch(e){say("saveStatus","保存失败："+e.message)}}
+
+let selectedVersion=null;
+$("historyBtn").onclick=async()=>{await openHistory()};
+$("closeHistory").onclick=()=>show("historyDialog",false);
+$("historyDialog").addEventListener("click",e=>{if(e.target===$("historyDialog"))show("historyDialog",false)});
+async function openHistory(){
+  if(!activeDoc)return;
+  show("historyDialog",true);
+  $("historyList").textContent="正在读取历史版本…";
+  $("historyPreview").textContent="选择一个版本查看内容。";
+  $("restoreVersion").disabled=true;
+  selectedVersion=null;
+  try{
+    const r=await api("/docs/"+activeDoc.id+"/versions");
+    const host=$("historyList");host.innerHTML="";
+    if(!r.versions.length){host.textContent="还没有历史版本。每次保存内容发生变化时，系统会自动保留上一版。";return}
+    r.versions.forEach(v=>{
+      const btn=document.createElement("button");btn.type="button";btn.className="history-item";
+      const title=document.createElement("strong");title.textContent=v.title||"无标题文档";
+      const time=document.createElement("small");time.textContent=dateText(v.created_at);
+      btn.append(title,time);
+      btn.onclick=async()=>{
+        try{
+          const result=await api("/docs/"+activeDoc.id+"/versions/"+v.id);
+          selectedVersion=v.id;
+          $("historyPreview").textContent=result.version.body||"（此版本正文为空）";
+          $("historyPreviewTitle").textContent=result.version.title||"无标题文档";
+          $("restoreVersion").disabled=false;
+          host.querySelectorAll(".history-item").forEach(n=>n.classList.remove("selected"));
+          btn.classList.add("selected");
+        }catch(e){$("historyPreview").textContent="读取版本失败："+e.message}
+      };
+      host.append(btn);
+    });
+  }catch(e){$("historyList").textContent="读取历史版本失败："+e.message}
+}
+$("restoreVersion").onclick=async()=>{
+  if(!activeDoc||!selectedVersion)return;
+  if(!confirm("恢复此版本？当前内容会先自动存为一个历史版本。"))return;
+  const btn=$("restoreVersion");btn.disabled=true;
+  try{
+    const r=await api("/docs/"+activeDoc.id+"/restore/"+selectedVersion,{method:"POST"});
+    activeDoc=r.document;
+    $("docTitle").value=activeDoc.title||"";
+    $("docBody").value=activeDoc.body||"";
+    say("charCount",Array.from($("docBody").value).length+" 字");
+    say("saveStatus","已恢复并保存到云端");
+    show("historyDialog",false);
+  }catch(e){alert("恢复失败："+e.message);btn.disabled=false}
+};
 $("shareBtn").onclick=async()=>{clearTimeout(saveTimer);await saveDoc();try{const r=await api("/docs/"+activeDoc.id+"/share",{method:"POST"});activeDoc=r.document;const url=new URL(location.href);url.search="";url.searchParams.set("share",activeDoc.share_token);$("shareUrl").value=url.toString();show("shareDialog",true)}catch(e){alert("生成分享链接失败："+e.message)}};
 $("closeModal").onclick=()=>show("shareDialog",false);$("shareDialog").addEventListener("click",e=>{if(e.target===$("shareDialog"))show("shareDialog",false)});
 $("copyShare").onclick=async()=>{try{await navigator.clipboard.writeText($("shareUrl").value);say("shareMessage","链接已复制，可以发送给别人查看。")}catch{$("shareUrl").select();say("shareMessage","请长按上方链接并复制。")}};
