@@ -15,12 +15,12 @@
 ## 部署到 Cloudflare
 
 1. 在 Cloudflare Dashboard 创建 D1 数据库，名称填写 `youhuyan-cloud-docs`。
-2. 打开 D1 数据库的 Console，执行 `cloud-docs/schema.sql` 中全部 SQL。
-3. 在仓库根目录的 `wrangler.toml` 中，把 `database_id` 的占位文字替换成刚创建的 D1 数据库 ID。
-4. 如果是已有数据库，先在 D1 Console 执行 `cloud-docs/migrations/0002_document_versions.sql`，为现有文档启用历史版本；该迁移使用 `IF NOT EXISTS`，不会删除原文档。新数据库则可直接执行更新后的 `cloud-docs/schema.sql`。
-5. 部署 Worker 后，先检查 `/api/health`，再用测试账号创建文档、修改两次、打开历史版本并恢复，最后导出 JSON 备份。
-6. 将 GitHub 仓库连接到 Cloudflare Workers Builds（或在本地安装 Wrangler 后从仓库根目录执行 `npx wrangler deploy`）。部署时 Wrangler 会发布 `cloud-docs/` 静态资源和 Worker API。
-7. 部署成功后，访问 Cloudflare 给出的 `*.workers.dev` 地址。先访问 `/api/health`，应返回 `ok: true`。
+2. 在仓库根目录的 `wrangler.toml` 中，把 `database_id` 的占位文字替换成刚创建的 D1 数据库 ID。
+3. 新数据库：在 D1 Console 执行 `cloud-docs/schema.sql` 全部 SQL。已有数据库：只执行 `cloud-docs/migrations/0002_document_versions.sql`，为现有文档增加历史版本表；不会删除用户、文档或分享数据。
+4. 将 GitHub 仓库连接到 Cloudflare Workers Builds，或在本地安装 Wrangler 后从仓库根目录执行 `npx wrangler deploy`。部署会发布 `cloud-docs/` 静态资源和 Worker API。
+5. 部署成功后，访问 Worker 地址的 `/api/health`，应返回 `ok: true`。
+6. 用测试账号创建文档、修改两次、打开历史版本并恢复，再导出 JSON 备份。确认后再迁移正式用户。
+
 
 ## 本地部署命令
 ```bash
