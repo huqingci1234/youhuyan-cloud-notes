@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "buildCommand": "",
+  "outputDirectory": "cloud-docs",
+  "functions": { "api/[...path].js": { "maxDuration": 10 } },
+  "rewrites": [{ "source": "/n/:token", "destination": "/?share=:token" }]
+}
