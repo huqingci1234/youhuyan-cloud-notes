@@ -1,16 +1,15 @@
 {
-  "name": "youhuyan-cloud-notes-android",
+  "name": "youhuyan-cloud-docs",
   "version": "1.0.0",
   "private": true,
-  "description": "尤湖沿云笔记 Android wrapper",
-  "scripts": {
-    "build:android": "npx cap sync android"
-  },
+  "description": "尤湖沿云文档 Vercel deployment",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "build:android": "npx cap sync android" },
   "dependencies": {
     "@capacitor/core": "^7.4.3",
-    "@capacitor/android": "^7.4.3"
+    "@capacitor/android": "^7.4.3",
+    "pg": "^8.13.1"
   },
-  "devDependencies": {
-    "@capacitor/cli": "^7.4.3"
-  }
+  "devDependencies": { "@capacitor/cli": "^7.4.3" }
 }
