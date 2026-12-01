@@ -33,7 +33,7 @@ export default async function handler(req, res) {
     if (path === "/api/register" && req.method === "POST") {
       const b=body(req), email=String(b.email||"").trim().toLowerCase(), password=String(b.password||"");
       const at=email.indexOf("@");
-      if (at<1 || email.indexOf(".",at)<at+2 || /\\s/.test(email) || password.length<8 || password.length>200) return send(res,400,{error:"请输入有效邮箱，密码至少 8 位。"});
+      if (at<1 || email.indexOf(".",at)<at+2 || email.includes(" ") || email.includes("\\t") || password.length<8 || password.length>200) return send(res,400,{error:"请输入有效邮箱，密码至少 8 位。"});
       if (!process.env.PUBLISHER_EMAIL) return send(res,503,{error:"作者邮箱尚未配置，请先完成 Vercel 环境变量设置。"});
       if (email!==process.env.PUBLISHER_EMAIL.trim().toLowerCase()) return send(res,403,{error:"此平台仅开放作者本人注册。"});
       const exists=await pool.query("SELECT id FROM users WHERE email=$1",[email]);
@@ -69,7 +69,7 @@ export default async function handler(req, res) {
     }
     if (parts[1]==="api" && parts[2]==="share" && parts.length===4 && req.method==="GET") {
       const shareToken=parts[3];
-      if (shareToken.length!==48 || !Array.from(shareToken).every(c=>"0123456789abcdef".includes(c.toLowerCase()))) return send(res,404,{error:"文档不存在或分享已关闭。"});
+      if (shareToken.length<10 || shareToken.length>128 || !Array.from(shareToken).every(c=>"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-".includes(c))) return send(res,404,{error:"文档不存在或分享已关闭。"});
       const q=await pool.query("SELECT title,body,EXTRACT(EPOCH FROM updated_at)*1000 AS updated_at FROM documents WHERE share_token=$1 AND is_shared=TRUE",[shareToken]);
       return q.rowCount?send(res,200,{document:q.rows[0]}):send(res,404,{error:"文档不存在或分享已关闭。"});
     }
