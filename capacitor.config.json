@@ -1,6 +1,6 @@
 {
-  "appId": "com.youhuyan.cloudnotes",
-  "appName": "尤湖沿云文档",
+  "appId": "com.youhuyan.resourcehub",
+  "appName": "尤湖沿科技",
   "webDir": "www",
   "bundledWebRuntime": false
 }
