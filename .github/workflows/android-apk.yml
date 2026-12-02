@@ -1,13 +1,9 @@
-name: Build 尤湖沿云文档 Android APK
+name: Build 尤湖沿科技 Android APK
 on:
   push:
     branches: [main]
     paths:
-      - "index.html"
-      - "styles.css"
-      - "app.js"
-      - "manifest.json"
-      - "sw.js"
+      - "docs/**"
       - "package.json"
       - "package-lock.json"
       - "capacitor.config.json"
@@ -33,17 +29,20 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - name: Install dependencies
+      - name: Install Capacitor
         run: npm install
-      - name: Prepare static no-login app
+      - name: Package the actual resource hub into the app
         run: |
+          test -f docs/index.html
+          test -f docs/admin.html
+          test -f docs/article.html
           mkdir -p www
-          cp index.html styles.css app.js manifest.json sw.js www/
+          cp -R docs/. www/
       - name: Generate Android project
         run: npx cap add android
-      - name: Sync web app into Android
+      - name: Sync bundled app
         run: npx cap sync android
-      - name: Build debug APK
+      - name: Build APK
         working-directory: android
         run: |
           chmod +x gradlew
@@ -51,7 +50,7 @@ jobs:
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: youhuyan-cloud-docs-android
+          name: youhuyan-resource-hub-android
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
