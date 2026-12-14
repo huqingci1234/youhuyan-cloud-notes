@@ -1,16 +1,16 @@
 {
-  "id": "/youhuyan-cloud-notes/",
-  "name": "尤湖沿科技资源平台",
+  "id": "/",
+  "name": "尤湖沿科技统一平台",
   "short_name": "尤湖沿",
-  "description": "尤湖沿科技资源分享平台",
+  "description": "尤湖沿科技资源与云文档统一平台",
   "lang": "zh-CN",
-  "start_url": "/youhuyan-cloud-notes/",
-  "scope": "/youhuyan-cloud-notes/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f5f7fb",
   "theme_color": "#2859b8",
   "icons": [
-    {"src": "/youhuyan-cloud-notes/icons/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+    {"src": "/icons/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
   ]
 }
