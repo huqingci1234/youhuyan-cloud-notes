@@ -1,8 +1,11 @@
-name: Deploy cloud notes website
+name: Deploy 尤湖沿智能笔记 website
 
 on:
   push:
-    branches: [main]
+    branches: [feature/smart-notes-v2]
+    paths:
+      - "cloud-docs/**"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -11,7 +14,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: smart-notes-pages
   cancel-in-progress: true
 
 jobs:
@@ -25,13 +28,18 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Inject Worker API URL
+        env:
+          YHY_API_BASE: ${{ vars.YHY_API_BASE }}
+        run: |
+          if [ -z "$YHY_API_BASE" ]; then
+            echo "::warning::Repository variable YHY_API_BASE is not set; the site will load but cloud API features will remain unavailable."
+          fi
+          printf 'window.YHY_API_BASE = "%s";\n' "$YHY_API_BASE" > cloud-docs/config.js
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
-          path: docs
+          path: cloud-docs
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-        with:
-          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
