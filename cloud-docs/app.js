@@ -18,6 +18,17 @@ async function loadDocs(){try{const r=await api("/docs");docs=r.documents||[];re
 function renderDocs(){const grid=$("docGrid");grid.innerHTML="";show("emptyState",docs.length===0);docs.forEach(d=>{const card=document.createElement("button");card.className="doc-card";card.type="button";const icon=document.createElement("div");icon.className="doc-icon";icon.textContent="文";const h=document.createElement("h3");h.textContent=d.title||"无标题文档";const p=document.createElement("p");p.textContent=(d.body||"还没有内容，点击开始编辑。").slice(0,90);const small=document.createElement("small");small.textContent="最近修改："+dateText(d.updated_at);card.append(icon,h,p,small);card.onclick=()=>openEditor(d);grid.append(card)})}
 function openEditor(d){activeDoc=d;$("docTitle").value=d.title||"";$("docBody").value=d.body||"";say("charCount",Array.from($("docBody").value).length+" 字");say("saveStatus","已同步");show("workspace",false);show("editorView",true);window.scrollTo(0,0)}
 $("backHome").onclick=async()=>{clearTimeout(saveTimer);await saveDoc();show("editorView",false);show("workspace",true);await loadDocs()};
+$("deleteDoc").onclick=async()=>{
+  if(!activeDoc||!confirm("确定删除这篇文档吗？删除后无法恢复。"))return;
+  clearTimeout(saveTimer);
+  try{
+    await api("/docs/"+activeDoc.id,{method:"DELETE"});
+    activeDoc=null;
+    show("editorView",false);
+    show("workspace",true);
+    await loadDocs();
+  }catch(e){alert("删除失败："+e.message)}
+};
 function scheduleSave(){say("saveStatus","正在保存…");say("charCount",Array.from($("docBody").value).length+" 字");clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saving=saving.then(saveDoc)},700)}
 $("docTitle").addEventListener("input",scheduleSave);$("docBody").addEventListener("input",scheduleSave);
 async function saveDoc(){if(!activeDoc)return;const id=activeDoc.id,title=$("docTitle").value.trim()||"无标题文档",body=$("docBody").value;try{const r=await api("/docs/"+id,{method:"PUT",body:JSON.stringify({title,body})});activeDoc=r.document;const i=docs.findIndex(d=>d.id===id);if(i>=0)docs[i]=r.document;say("saveStatus","已保存到云端 · "+new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}))}catch(e){say("saveStatus","保存失败："+e.message)}}
