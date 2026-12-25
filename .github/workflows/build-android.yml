@@ -5,6 +5,10 @@ on:
     branches: [feature/smart-notes-v2]
     paths:
       - "android-app/**"
+      - "cloud-docs/index.html"
+      - "cloud-docs/app.js"
+      - "cloud-docs/styles.css"
+      - "cloud-docs/config.js"
       - ".github/workflows/build-android.yml"
   workflow_dispatch:
 
