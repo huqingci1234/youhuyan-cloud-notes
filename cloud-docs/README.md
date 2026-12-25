@@ -40,7 +40,7 @@ D1 数据库会由部署工作流自动创建或复用，无需手工填写 data
 
 另需设置 GitHub Actions Secrets：
 
-- `CLOUDFLARE_API_TOKEN`：至少具备 D1 Read、D1 Write 和 Workers Scripts Edit 权限的 API Token。
+- `CLOUDFLARE_API_TOKEN`：在 Cloudflare Dashboard → My Profile → API Tokens → Create Token → Custom Token 中创建专用 Token，账户范围只选你的 Cloudflare Account。权限至少选择 Account → D1 → Read、D1 → Edit（若界面显示 D1 Write，也一并选择）以及 Account → Workers Scripts → Edit。不要使用 Global API Key。Token 只显示一次。
 - `CLOUDFLARE_ACCOUNT_ID`：Cloudflare Account ID。
 
 随后向 `feature/smart-notes-v2` 推送后端代码，或在 Actions 中手动运行 “Deploy 尤湖沿智能笔记 cloud backend”。工作流会执行 `cloud-docs/schema.sql` 并部署 Worker。
