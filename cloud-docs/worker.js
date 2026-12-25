@@ -73,6 +73,12 @@ async function handle(req, env) {
     const doc=await env.DB.prepare("SELECT id,title,body,share_token,is_shared,created_at,updated_at FROM documents WHERE id=? AND owner_id=?").bind(docMatch[1],user.id).first();
     return json({document:doc});
   }
+  if(docMatch && method==="DELETE") {
+    if(!user) return json({error:"请先登录。"},401);
+    const result=await env.DB.prepare("DELETE FROM documents WHERE id=? AND owner_id=?").bind(docMatch[1],user.id).run();
+    if(!result.meta.changes) return json({error:"文档不存在或无权删除。"},404);
+    return json({ok:true});
+  }
   if(shareDocMatch && method==="POST") {
     if(!user) return json({error:"请先登录。"},401);
     const token=randomHex(24);
