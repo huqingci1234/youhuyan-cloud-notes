@@ -48,7 +48,7 @@ npx wrangler d1 create youhuyan-smart-notes
 
 另需设置 GitHub Actions Secrets：
 
-- `CLOUDFLARE_API_TOKEN`：具备 Workers Scripts 编辑和 D1 编辑权限的 API Token。
+- `CLOUDFLARE_API_TOKEN`：至少具备 D1 Read、D1 Write 和 Workers Scripts Edit 权限的 API Token。
 - `CLOUDFLARE_ACCOUNT_ID`：Cloudflare Account ID。
 
 随后向 `feature/smart-notes-v2` 推送后端代码，或在 Actions 中手动运行 “Deploy 尤湖沿智能笔记 cloud backend”。工作流会执行 `cloud-docs/schema.sql` 并部署 Worker。
