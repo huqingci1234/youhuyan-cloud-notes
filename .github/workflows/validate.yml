@@ -31,10 +31,15 @@ jobs:
       - name: Smoke test deployed Neon website and API
         run: |
           base="https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws.neon.tech"
-          curl --retry 5 --retry-delay 3 --retry-all-errors -fsS "$base/api/health" | grep -q '"ok":true'
-          curl --retry 5 --retry-delay 3 --retry-all-errors -fsS "$base/" | grep -q "尤湖沿智能笔记"
-          curl --retry 5 --retry-delay 3 --retry-all-errors -fsS "$base/app.js" | grep -q "loadNotes"
-          curl --retry 5 --retry-delay 3 --retry-all-errors -fsS "$base/api/public/notes" | grep -q '"notes":'
+          curl --retry 2 --retry-delay 2 -fsS "$base/api/health" -o /tmp/yhy-health.json
+          grep -q '"ok":true' /tmp/yhy-health.json
+          curl --retry 2 --retry-delay 2 -fsS "$base/" -o /tmp/yhy-index.html
+          grep -q "尤湖沿智能笔记" /tmp/yhy-index.html
+          curl --retry 2 --retry-delay 2 -fsS "$base/app.js" -o /tmp/yhy-app.js
+          grep -q "loadNotes" /tmp/yhy-app.js
+          curl --retry 2 --retry-delay 2 -sS "$base/api/public/notes" -o /tmp/yhy-public.json
+          cat /tmp/yhy-public.json
+          grep -q '"notes":' /tmp/yhy-public.json
       - name: Validate D1 schema with SQLite
         run: |
           python3 - <<'PY'
