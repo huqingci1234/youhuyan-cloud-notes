@@ -4,7 +4,11 @@ on:
   push:
     branches: [feature/smart-notes-v2]
     paths:
-      - "cloud-docs/**"
+      - "cloud-docs/index.html"
+      - "cloud-docs/app.js"
+      - "cloud-docs/styles.css"
+      - "cloud-docs/config.js"
+      - "cloud-docs/LICENSE"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
