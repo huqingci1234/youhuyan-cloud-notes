@@ -14,35 +14,37 @@ async function sessionUser(req, env) {
   if(!auth.startsWith("Bearer ")) return null;
   const token=auth.slice(7);
   if(token.length<32) return null;
-  const row=await env.DB.prepare("SELECT users.id, users.email FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=? AND sessions.expires_at>?").bind(await hash(token),Date.now()).first();
+  const row=await env.DB.prepare("SELECT users.id, users.phone FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=? AND sessions.expires_at>?").bind(await hash(token),Date.now()).first();
   return row||null;
 }
 async function issueSession(user, env) {
   const token=randomHex(32), expires=Date.now()+30*24*60*60*1000;
   await env.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)").bind(await hash(token),user.id,expires).run();
-  return {token,user:{id:user.id,email:user.email}};
+  return {token,user:{id:user.id,phone:user.phone}};
 }
 async function handle(req, env) {
   const url=new URL(req.url), path=url.pathname, method=req.method;
   if(path==="/api/health" && method==="GET") return json({ok:true,service:"youhuyan-cloud-docs"});
-  if(path==="/api/register" && method==="POST") {
-    const b=await readJson(req), email=String(b.email||"").trim().toLowerCase(), password=String(b.password||"");
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8||password.length>200) return json({error:"请输入有效邮箱，密码至少 8 位。"},400);
-    if(!env.PUBLISHER_EMAIL) return json({error:"作者账号尚未配置，请先完成后端作者邮箱设置。"},503);
-    if(email!==String(env.PUBLISHER_EMAIL).trim().toLowerCase()) return json({error:"此平台仅开放作者本人注册。"},403);
-    const exists=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
-    if(exists) return json({error:"该邮箱已经注册，请直接登录。"},409);
+  if(path==="/api/admin/initialize" && method==="POST") {
+    const setupToken=req.headers.get("x-admin-setup-token")||"";
+    if(!env.ADMIN_SETUP_TOKEN || setupToken.length<32 || setupToken!==env.ADMIN_SETUP_TOKEN) return json({error:"管理员初始化凭据无效。"},403);
+    const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM users").first();
+    if(Number(count?.total||0)>0) return json({error:"管理员已经初始化，不能重复创建。"},409);
+    const phone=String(env.ADMIN_PHONE||"").trim();
+    const b=await readJson(req), password=String(b.password||"");
+    if(!/^\\+?[0-9]{6,20}$/.test(phone)||password.length<8||password.length>200) return json({error:"管理员手机号或密码格式不正确。"},400);
     const id=crypto.randomUUID(), salt=randomHex(16), digest=await passwordHash(password,salt);
-    await env.DB.prepare("INSERT INTO users(id,email,password_salt,password_hash,created_at) VALUES(?,?,?,?,?)").bind(id,email,salt,digest,Date.now()).run();
-    return json(await issueSession({id,email},env),201);
+    await env.DB.prepare("INSERT INTO users(id,phone,password_salt,password_hash,created_at) VALUES(?,?,?,?,?)").bind(id,phone,salt,digest,Date.now()).run();
+    return json({ok:true,message:"管理员账号初始化成功。"},201);
   }
+  if(path==="/api/register" && method==="POST") return json({error:"本平台不开放普通用户注册。"},403);
   if(path==="/api/login" && method==="POST") {
-    const b=await readJson(req), email=String(b.email||"").trim().toLowerCase(), password=String(b.password||"");
-    if(!env.PUBLISHER_EMAIL || email!==String(env.PUBLISHER_EMAIL).trim().toLowerCase()) return json({error:"邮箱或密码不正确。"},401);
-    const user=await env.DB.prepare("SELECT id,email,password_salt,password_hash FROM users WHERE email=?").bind(email).first();
-    if(!user) return json({error:"邮箱或密码不正确。"},401);
+    const b=await readJson(req), phone=String(b.phone||"").trim(), password=String(b.password||"");
+    if(!env.ADMIN_PHONE || phone!==String(env.ADMIN_PHONE).trim()) return json({error:"手机号或密码不正确。"},401);
+    const user=await env.DB.prepare("SELECT id,phone,password_salt,password_hash FROM users WHERE phone=?").bind(phone).first();
+    if(!user) return json({error:"手机号或密码不正确。"},401);
     const digest=await passwordHash(password,user.password_salt);
-    if(digest!==user.password_hash) return json({error:"邮箱或密码不正确。"},401);
+    if(digest!==user.password_hash) return json({error:"手机号或密码不正确。"},401);
     return json(await issueSession(user,env));
   }
   const user=await sessionUser(req,env);
