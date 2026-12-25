@@ -25,16 +25,30 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Check deployment configuration
+      - name: Check Cloudflare credentials
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CF_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
         run: |
           test -n "$CF_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN secret"; exit 1; }
           test -n "$CF_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID secret"; exit 1; }
-          test -n "$CF_D1_DATABASE_ID" || { echo "::error::Missing CLOUDFLARE_D1_DATABASE_ID secret"; exit 1; }
-          sed -i "s/REPLACE_WITH_D1_DATABASE_ID/$CF_D1_DATABASE_ID/" wrangler.toml
+      - name: Create or reuse D1 database
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/d1/database"
+          headers=(-H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json")
+          listed="$(curl -fsS "${headers[@]}" "$api?name=youhuyan-smart-notes")"
+          db_id="$(printf '%s' "$listed" | jq -r '.result[]? | select(.name=="youhuyan-smart-notes") | .uuid' | head -n 1)"
+          if [ -z "$db_id" ]; then
+            created="$(curl -fsS -X POST "${headers[@]}" "$api" --data '{"name":"youhuyan-smart-notes","primary_location_hint":"apac"}')"
+            db_id="$(printf '%s' "$created" | jq -r '.result.uuid // empty')"
+          fi
+          test -n "$db_id" || { echo "::error::Unable to create or locate the D1 database"; exit 1; }
+          sed -i "s/REPLACE_WITH_D1_DATABASE_ID/$db_id/" wrangler.toml
+          echo "D1 database is ready."
       - name: Install Wrangler
         run: npm install --no-save wrangler@4
       - name: Apply database schema
