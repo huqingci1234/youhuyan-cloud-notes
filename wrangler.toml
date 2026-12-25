@@ -1,6 +1,7 @@
-name = "youhuyan-cloud-docs"
+name = "youhuyan-smart-notes"
 main = "cloud-docs/worker.js"
 compatibility_date = "2026-12-01"
+workers_dev = true
 
 [assets]
 directory = "./cloud-docs"
@@ -9,5 +10,8 @@ run_worker_first = ["/api/*"]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "youhuyan-cloud-docs"
+database_name = "youhuyan-smart-notes"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+PUBLIC_SITE_ORIGIN = "https://huqingci1234.github.io"
