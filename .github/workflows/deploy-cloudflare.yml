@@ -43,7 +43,7 @@ jobs:
           listed="$(curl -fsS "${headers[@]}" "$api?name=youhuyan-smart-notes")"
           db_id="$(printf '%s' "$listed" | jq -r '.result[]? | select(.name=="youhuyan-smart-notes") | .uuid' | head -n 1)"
           if [ -z "$db_id" ]; then
-            created="$(curl -fsS -X POST "${headers[@]}" "$api" --data '{"name":"youhuyan-smart-notes","primary_location_hint":"apac"}')"
+            created="$(curl -fsS -X POST "${headers[@]}" "$api" --data '{"name":"youhuyan-smart-notes","primary_location_hint":"enam"}')"
             db_id="$(printf '%s' "$created" | jq -r '.result.uuid // empty')"
           fi
           test -n "$db_id" || { echo "::error::Unable to create or locate the D1 database"; exit 1; }
