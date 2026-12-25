@@ -36,15 +36,7 @@ Pages 工作流从 `feature/smart-notes-v2` 分支的 `cloud-docs/` 目录发布
 
 ## Cloudflare 后端首次部署
 
-需要在 Cloudflare 账户中创建 D1 数据库：
-
-```bash
-npx wrangler d1 create youhuyan-smart-notes
-```
-
-将返回的数据库 ID 保存到 GitHub Actions Secret：
-
-- `CLOUDFLARE_D1_DATABASE_ID`
+D1 数据库会由部署工作流自动创建或复用，无需手工填写 database ID。
 
 另需设置 GitHub Actions Secrets：
 
