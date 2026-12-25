@@ -1,33 +1,20 @@
-# 尤湖沿云笔记
+# 尤湖沿智能笔记
 
-尤湖沿科技与 ChatGPT 联合提供技术支持。
+尤湖沿智能笔记是个人使用的网页收藏、内容提取与云端笔记项目。
 
-个人写作与公开阅读空间，使用 GitHub 仓库管理并发布文章。
+- Android APP：接收系统分享的网页链接。
+- 网页端：管理员收集、编辑和整理笔记；访客可浏览公开笔记。
+- 后端：Cloudflare Workers + D1，提供 API 与云端持久化。
+- 前端：GitHub Pages 免费托管。
 
-## 现在可以使用
+当前开发分支：`feature/smart-notes-v2`。
 
-- 访客打开网站即可阅读公开文章，无需注册或登录。
-- 网站不提供评论、留言或访客投稿功能。
-- 作者通过 GitHub 仓库的 `articles/` 文件夹新增、修改和删除文章。
-- 提交 Markdown 文件到 `main` 分支后，GitHub Actions 自动部署，网站读取并展示文章。
-- 每篇文章使用文件名作为固定地址标识；修改正文但不改文件名，文章链接保持不变。
-- 标题与正文没有人为设置的字数限制。
-- 本机草稿功能仍保留，旧草稿存储键为 `youhuyan-cloud-notes-local-v1`。
+## 项目状态
 
-## 发布文章
+新一代链接笔记功能正在开发和部署验证中。代码校验和 Android 构建会通过 GitHub Actions 执行；Cloudflare 数据库和 Worker 仍需完成账号密钥与数据库 ID 配置后才能真正上线。当前版本还未完成 AI 摘要、附件存储、备份恢复和正式签名。
 
-打开网站“公开文章”区域，点击“发布新文章”，在 GitHub 的 `articles/` 文件夹中新建 `.md` 文件。详细格式见 [articles/README.md](articles/README.md)。
+部署步骤、所需 GitHub Secrets/Variables、管理员初始化方法和未完成事项见 [cloud-docs/README.md](cloud-docs/README.md)。
 
-建议文件名直接使用文章标题，例如 `写给生活的一封信.md`。文件正文可以使用 Markdown。
+## 安全
 
-## 注意
-
-- `articles/` 文件夹中的文章都是公开内容，不要放私人日记、密码或其他不适合公开的信息。
-- GitHub 账号需要拥有本仓库写入权限才能发布文章；访客不需要 GitHub 账号。
-- 本机草稿仅保存在当前浏览器，不会自动同步或自动公开。请勿清理浏览器数据，直到你确认不再需要旧草稿。
-- GitHub 文件大小、浏览器性能和网络请求仍有实际技术上限。
-- 不要把 GitHub Personal Access Token 或其他私密密钥放进公开前端。
-
-## 部署
-
-向 `main` 分支提交后，`.github/workflows/pages.yml` 自动部署到 GitHub Pages。
+不要将管理员密码、Cloudflare API Token、初始化令牌或 Android 签名密钥提交到仓库。
