@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { createPublicKey, verify as verifySignature } from "node:crypto";
 const API=(process.env.DATA_API_URL||"").replace(/\/+$/,""), UID=process.env.ADMIN_USER_ID||"", PHONE=process.env.ADMIN_PHONE||"", PEM=process.env.JWT_PRIVATE_KEY||"";
 const enc=new TextEncoder(), json=(v,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 const b64u=b=>Buffer.from(b).toString("base64url"), hex=b=>Buffer.from(b).toString("hex"), rand=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
@@ -32,8 +33,30 @@ async function extract(raw){
  const content=decode(rawText).replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").split(/\n+/).map(x=>x.replace(/\s+/g," ").trim()).filter(x=>x.length>30).slice(0,300).join("\n\n").slice(0,24000);
  return {url:u.toString(),title:clean(title||u.hostname,300),description:clean(metas["og:description"]||metas.description||"",1200),image_url:image,content};
 }
+async function verifyGitHubActionsToken(req){
+ const auth=req.headers.get("authorization")||"";
+ if(!auth.startsWith("Bearer "))return false;
+ const token=auth.slice(7),parts=token.split(".");
+ if(parts.length!==3)return false;
+ let header,claims;
+ try{header=JSON.parse(Buffer.from(parts[0],"base64url").toString());claims=JSON.parse(Buffer.from(parts[1],"base64url").toString())}catch{return false}
+ if(header.alg!=="RS256"||!header.kid)return false;
+ const now=Math.floor(Date.now()/1000);
+ if(claims.iss!=="https://token.actions.githubusercontent.com"||!(Array.isArray(claims.aud)?claims.aud.includes("youhuyan-android-signing"):claims.aud==="youhuyan-android-signing")||claims.repository!=="huqingci1234/youhuyan-cloud-notes"||claims.ref!=="refs/heads/feature/smart-notes-v2"||claims.workflow_ref!=="huqingci1234/youhuyan-cloud-notes/.github/workflows/build-android.yml@refs/heads/feature/smart-notes-v2"||!Number.isFinite(claims.exp)||claims.exp<now||!Number.isFinite(claims.iat)||claims.iat>now+30)return false;
+ const response=await fetch("https://token.actions.githubusercontent.com/.well-known/jwks",{signal:AbortSignal.timeout(10000)});
+ if(!response.ok)return false;
+ const jwks=await response.json(),jwk=jwks.keys?.find(k=>k.kid===header.kid&&k.kty==="RSA");
+ if(!jwk)return false;
+ try{return verifySignature("RSA-SHA256",Buffer.from(parts[0]+"."+parts[1]),createPublicKey({key:jwk,format:"jwk"}),Buffer.from(parts[2],"base64url"))}catch{return false}
+}
 async function handle(req){
  const u=new URL(req.url),p=u.pathname,m=req.method;
+ if(p==="/api/internal/android-signing"&&m==="GET"){
+  if(!await verifyGitHubActionsToken(req))return json({error:"Unauthorized"},401);
+  const values={keystore_base64:process.env.ANDROID_KEYSTORE_BASE64||"",store_password:process.env.ANDROID_STORE_PASSWORD||"",key_password:process.env.ANDROID_KEY_PASSWORD||""};
+  if(Object.values(values).some(v=>!v))return json({error:"Signing credentials unavailable"},503);
+  return json(values,200);
+ }
  if(p==="/api/health"&&m==="GET")return json({ok:true,service:"youhuyan-smart-notes",storage:"neon-postgresql"});
  if(p==="/api/register"&&m==="POST")return json({error:"本平台不开放普通用户注册。"},403);
  if(p==="/api/admin/initialize"&&m==="POST")return json({error:"管理员账号已完成安全初始化。"},409);
