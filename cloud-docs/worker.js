@@ -37,17 +37,17 @@ async function extractPage(rawUrl) {
   if(!type.toLowerCase().includes("text/html")) throw new Error("当前链接不是可提取的 HTML 网页。");
   const length=Number(response.headers.get("content-length")||0);
   if(length>5*1024*1024) throw new Error("网页内容过大，暂不支持自动提取。");
-  let title="",description="",imageUrl="",inTitle=false,paragraph="",content=[];
-  const absolute=(v)=>{try{return new URL(v,finalUrl).toString()}catch{return ""}};
+  let title="",ogTitle="",description="",imageUrl="",paragraph="",content=[];
+  const absolute=(v)=>{try{const u=new URL(v,finalUrl);return ["http:","https:"].includes(u.protocol)?u.toString():""}catch{return ""}};
   const rewriter=new HTMLRewriter()
     .on("title",{text(t){title+=t.text;}})
     .on('meta[name="description"]',{element(e){description=e.getAttribute("content")||description;}})
     .on('meta[property="og:description"]',{element(e){description=e.getAttribute("content")||description;}})
-    .on('meta[property="og:title"]',{element(e){title=e.getAttribute("content")||title;}})
+    .on('meta[property="og:title"]',{element(e){ogTitle=e.getAttribute("content")||ogTitle;}})
     .on('meta[property="og:image"]',{element(e){imageUrl=absolute(e.getAttribute("content")||"");}})
     .on("p",{text(t){paragraph+=t.text;if(t.last){const p=paragraph.replace(/\s+/g," ").trim();if(p.length>30&&content.join("\n").length<24000)content.push(p);paragraph="";}}});
   await rewriter.transform(response).text();
-  title=cleanText(title.replace(/\s+/g," ").trim()||finalUrl.hostname,300);
+  title=cleanText((ogTitle||title).replace(/\s+/g," ").trim()||finalUrl.hostname,300);
   description=cleanText(description.replace(/\s+/g," ").trim(),1200);
   return {url:finalUrl.toString(),title,description,image_url:imageUrl,content:cleanText(content.join("\n\n"),24000)};
 }
@@ -156,9 +156,9 @@ async function handle(req, env) {
   if(path==="/api/public/notes" && method==="GET") {
     const q=cleanText(url.searchParams.get("q"),100).trim();
     const sql=q
-      ?"SELECT id,url,title,description,image_url,summary,tags_json,created_at,updated_at FROM notes WHERE is_public=1 AND (title LIKE ? OR description LIKE ? OR content LIKE ? OR url LIKE ?) ORDER BY updated_at DESC LIMIT 100"
+      ?"SELECT id,url,title,description,image_url,summary,tags_json,created_at,updated_at FROM notes WHERE is_public=1 AND (title LIKE ? OR description LIKE ? OR content LIKE ? OR url LIKE ? OR tags_json LIKE ?) ORDER BY updated_at DESC LIMIT 100"
       :"SELECT id,url,title,description,image_url,summary,tags_json,created_at,updated_at FROM notes WHERE is_public=1 ORDER BY updated_at DESC LIMIT 100";
-    const args=q?Array(4).fill("%"+q+"%"):[];
+    const args=q?Array(5).fill("%"+q+"%"):[];
     const {results}=await env.DB.prepare(sql).bind(...args).all();
     return json({notes:(results||[]).map(noteRow)});
   }
