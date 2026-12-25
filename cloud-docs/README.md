@@ -49,7 +49,6 @@ D1 数据库会由部署工作流自动创建或复用，无需手工填写 data
 
 - Secret `ADMIN_PHONE`：已确认的管理员手机号。
 - Secret `ADMIN_SETUP_TOKEN`：至少 32 位随机初始化令牌，只用于首次初始化。
-- Variable `PUBLIC_SITE_ORIGIN`：`https://huqingci1234.github.io`。
 
 然后把 Worker 的完整 `workers.dev` 地址填入 GitHub 仓库变量 `YHY_API_BASE`，重新运行 Pages 部署工作流。若 Pages 工作流在 runner 启动前就失败，请检查仓库 Settings → Pages 的 Source 是否为 GitHub Actions，并检查 Settings → Environments → `github-pages` 是否允许 `feature/smart-notes-v2` 分支部署。
 
