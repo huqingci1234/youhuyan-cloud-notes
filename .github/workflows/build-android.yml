@@ -9,6 +9,7 @@ on:
       - "cloud-docs/app.js"
       - "cloud-docs/styles.css"
       - "cloud-docs/config.js"
+      - "neon-function/**"
       - ".github/workflows/build-android.yml"
   workflow_dispatch:
 
