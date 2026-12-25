@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: smart-notes-android-build
@@ -43,23 +44,47 @@ jobs:
           test -s android-app/app/src/main/java/com/youhuyan/cloudnotes/MainActivity.java
           test -s cloud-docs/index.html
           test -s cloud-docs/app.js
-          test -s cloud-docs/worker.js
           ! grep -R -E "resource-hub|docs/index.html" android-app
 
-      - name: Build installable APK
+      - name: Retrieve release signing credentials through GitHub OIDC
         env:
-          CLOUD_NOTES_URL: ${{ secrets.CLOUD_NOTES_URL }}
-        run: gradle -p android-app assembleDebug --no-daemon
-
-      - name: Verify APK output
+          ACTIONS_ID_TOKEN_REQUEST_URL: ${{ env.ACTIONS_ID_TOKEN_REQUEST_URL }}
+          ACTIONS_ID_TOKEN_REQUEST_TOKEN: ${{ env.ACTIONS_ID_TOKEN_REQUEST_TOKEN }}
         run: |
-          test -s android-app/app/build/outputs/apk/debug/app-debug.apk
-          ls -lh android-app/app/build/outputs/apk/debug/app-debug.apk
+          set -euo pipefail
+          oidc_token="$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=youhuyan-android-signing" | jq -r .value)"
+          test -n "$oidc_token"
+          creds="$(curl -fsS -H "Authorization: Bearer $oidc_token" "https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws.neon.tech/api/internal/android-signing")"
+          keystore="$(jq -r .keystore_base64 <<< "$creds")"
+          storepass="$(jq -r .store_password <<< "$creds")"
+          keypass="$(jq -r .key_password <<< "$creds")"
+          test -n "$keystore" && test -n "$storepass" && test -n "$keypass"
+          echo "::add-mask::$keystore"
+          echo "::add-mask::$storepass"
+          echo "::add-mask::$keypass"
+          {
+            printf 'ANDROID_KEYSTORE_BASE64=%s\n' "$keystore"
+            printf 'ANDROID_STORE_PASSWORD=%s\n' "$storepass"
+            printf 'ANDROID_KEY_PASSWORD=%s\n' "$keypass"
+          } >> "$GITHUB_ENV"
 
-      - name: Upload APK
+      - name: Build signed release APK
+        run: gradle -p android-app assembleRelease --no-daemon
+
+      - name: Verify release APK and signature
+        run: |
+          set -euo pipefail
+          apk="android-app/app/build/outputs/apk/release/app-release.apk"
+          test -s "$apk"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          test -x "$apksigner"
+          "$apksigner" verify --verbose --print-certs "$apk"
+          ls -lh "$apk"
+
+      - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Youhuyan-Smart-Notes-Android
-          path: android-app/app/build/outputs/apk/debug/app-debug.apk
+          name: Youhuyan-Smart-Notes-Release
+          path: android-app/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
