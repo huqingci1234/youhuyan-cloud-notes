@@ -1,0 +1,40 @@
+name: Validate smart notes sources
+
+on:
+  push:
+    branches: [feature/smart-notes-v2]
+    paths:
+      - "cloud-docs/**"
+      - "android-app/**"
+      - ".github/workflows/validate.yml"
+      - "wrangler.toml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check browser JavaScript
+        run: node --check cloud-docs/app.js
+      - name: Check Worker JavaScript module syntax
+        run: node --input-type=module --check < cloud-docs/worker.js
+      - name: Validate D1 schema with SQLite
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          db = sqlite3.connect(":memory:")
+          db.executescript(Path("cloud-docs/schema.sql").read_text(encoding="utf-8"))
+          names = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+          required = {"users", "sessions", "notes", "documents"}
+          missing = required - names
+          assert not missing, f"Missing tables: {missing}"
+          print("D1 schema OK:", ", ".join(sorted(required)))
+          PY
