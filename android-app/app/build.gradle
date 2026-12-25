@@ -1,6 +1,6 @@
 plugins { id 'com.android.application' }
 
-def cloudNotesUrl = (project.findProperty("CLOUD_NOTES_URL") ?: System.getenv("CLOUD_NOTES_URL") ?: "https://huqingci1234.github.io/youhuyan-cloud-notes/").toString()
+def cloudNotesUrl = (project.findProperty("CLOUD_NOTES_URL") ?: System.getenv("CLOUD_NOTES_URL") ?: "https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws.neon.tech/").toString()
 
 android {
     namespace 'com.youhuyan.cloudnotes'
