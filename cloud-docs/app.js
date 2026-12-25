@@ -2,16 +2,14 @@
 "use strict";
 const $=id=>document.getElementById(id), API=(window.YHY_API_BASE||"").replace(/\/$/,"");
 const params=new URLSearchParams(location.search),shareToken=params.get("share");
-let token=localStorage.getItem("yhy_session")||"",user=null,docs=[],activeDoc=null,saveTimer=null,mode="login",saving=Promise.resolve();
+let token=localStorage.getItem("yhy_session")||"",user=null,docs=[],activeDoc=null,saveTimer=null,saving=Promise.resolve();
 const show=(id,on)=>$(id).hidden=!on, say=(id,msg)=>$(id).textContent=msg;
 const dateText=v=>new Date(Number(v)).toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
 const api=async(path,options={})=>{const headers={"content-type":"application/json",...(options.headers||{})};if(token)headers.authorization="Bearer "+token;const res=await fetch(API+"/api"+path,{...options,headers});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||"请求失败，请重试。");return data};
 $("year").textContent=new Date().getFullYear();
 function init(){if(shareToken){show("authView",false);show("shareView",true);loadShared();return}if(token){api("/me").then(r=>{user=r.user;renderAuth()}).catch(()=>{token="";localStorage.removeItem("yhy_session");renderAuth()})}else renderAuth()}
-$("loginTab").onclick=()=>setMode("login");$("signupTab").onclick=()=>setMode("signup");
-function setMode(m){mode=m;$("loginTab").classList.toggle("active",m==="login");$("signupTab").classList.toggle("active",m==="signup");say("authSubmit",m==="login"?"登录":"创建账号");say("authMessage",m==="login"?"登录后即可创建和管理自己的文档。":"注册账号后即可开始使用，密码至少 8 位。");$("password").minLength=8}
-$("authForm").onsubmit=async e=>{e.preventDefault();const btn=$("authSubmit");btn.disabled=true;say("authMessage","正在处理…");try{const result=await api(mode==="login"?"/login":"/register",{method:"POST",body:JSON.stringify({email:$("email").value.trim(),password:$("password").value})});token=result.token;user=result.user;localStorage.setItem("yhy_session",token);renderAuth()}catch(err){say("authMessage",err.message)}finally{btn.disabled=false}};
-function renderAuth(){show("authView",!user);show("workspace",!!user);show("editorView",false);if(user){say("userEmail",user.email);loadDocs()}}
+$("authForm").onsubmit=async e=>{e.preventDefault();const btn=$("authSubmit");btn.disabled=true;say("authMessage","正在登录…");try{const result=await api("/login",{method:"POST",body:JSON.stringify({phone:$("phone").value.trim(),password:$("password").value})});token=result.token;user=result.user;localStorage.setItem("yhy_session",token);renderAuth()}catch(err){say("authMessage",err.message)}finally{btn.disabled=false}};
+function renderAuth(){show("authView",!user);show("workspace",!!user);show("editorView",false);if(user){say("userEmail",user.phone);loadDocs()}}
 $("signOut").onclick=async()=>{try{await api("/logout",{method:"POST"})}catch{}token="";user=null;localStorage.removeItem("yhy_session");renderAuth()};
 $("newDoc").onclick=$("emptyCreate").onclick=async()=>{try{const r=await api("/docs",{method:"POST",body:JSON.stringify({title:"无标题文档",body:""})});docs.unshift(r.document);openEditor(r.document)}catch(e){alert("创建失败："+e.message)}};
 async function loadDocs(){try{const r=await api("/docs");docs=r.documents||[];renderDocs()}catch(e){alert("读取文档失败："+e.message)}}
