@@ -1,112 +1,171 @@
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id), API=(window.YHY_API_BASE||"").replace(/\/$/,"");
-const params=new URLSearchParams(location.search),shareToken=params.get("share"),captureText=params.get("capture");
-let token=localStorage.getItem("yhy_session")||"",user=null,notes=[],activeNote=null,saveTimer=null,saving=Promise.resolve(),pendingCapture=captureText||"";
-const show=(id,on)=>$(id).hidden=!on, say=(id,msg)=>$(id).textContent=msg;
-const dateText=v=>new Date(Number(v)).toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+let token=localStorage.getItem("yhy_session")||"",user=null,items=[],editing=null;
 const api=async(path,options={})=>{
-  const headers={...(options.body?{"content-type":"application/json"}:{}),...(options.headers||{})};
-  if(token)headers.authorization="Bearer "+token;
-  const res=await fetch(API+"/api"+path,{...options,headers});
-  let data={};try{data=await res.json()}catch{}
-  if(!res.ok)throw new Error(data.error||"请求失败，请重试。");
-  return data;
+ const headers={...(options.body?{"content-type":"application/json"}:{}),...(options.headers||{})};
+ if(token)headers.authorization="Bearer "+token;
+ const res=await fetch(API+"/api"+path,{...options,headers});
+ let data={};try{data=await res.json()}catch{}
+ if(!res.ok)throw new Error(data.error||"请求失败，请重试。");return data;
 };
-const setView=id=>["authView","publicView","workspace","editorView","shareView"].forEach(x=>show(x,x===id));
-const setBackendStatus=()=>say("topStatus",API?"云端服务已配置":"等待配置云端 API");
-$("year").textContent=new Date().getFullYear();
-function init(){
-  setBackendStatus();
-  if(shareToken){setView("shareView");loadShared();return;}
-  if(token){api("/me").then(r=>{user=r.user;renderAuth();if(pendingCapture)openCollect(pendingCapture)}).catch(()=>{token="";localStorage.removeItem("yhy_session");renderAuth()});}
-  else if(pendingCapture){setView("authView");say("authMessage","请先以管理员身份登录，随后会自动收集刚刚分享的网页。");}
-  else renderAuth();
+const show=(id,on)=>$(id).hidden=!on,say=(id,msg)=>$(id).textContent=msg;
+const clean=s=>String(s||"").replace(/\u0000/g," ").replace(/[ \t]+/g," ").trim();
+const esc=s=>String(s||"");
+function platformDetect(text){
+ const t=String(text||"").toLowerCase(),out=[];
+ const rules=[
+  ["Android TV",/\bandroid\s*(tv|电视)|安卓\s*(tv|电视)|tvbox|androidtv/],
+  ["Android",/\bandroid\b|安卓|apk|arm64|armeabi/],
+  ["Windows",/\bwindows\b|\bwin(?:10|11|7|8)\b|\.exe\b|\.msi\b/],
+  ["macOS",/\bmacos\b|\bmac os\b|\bosx\b|\.dmg\b/],
+  ["iOS",/\bios\b|\biphone\b|\bipad\b|ipa\b/],
+  ["Linux",/\blinux\b|\bubuntu\b|\bdebian\b|\.appimage\b/],
+  ["Web",/\bweb\b|\b网页\b|\bbrowser\b|\b浏览器\b/]
+ ];
+ for(const [name,re] of rules)if(re.test(t))out.push(name);
+ return out.length?out:["待确认"];
 }
-function renderAuth(){
-  if(user){setView("workspace");say("userPhone",user.phone||"管理员");loadNotes();}
-  else {setView("publicView");loadPublic();}
+function normalizeTitle(value){
+ return clean(value).replace(/^(更新|资源分享|软件分享|软件更新|版本更新)[：:\-\s]*/i,"").replace(/\s*[-|｜]\s*(官方|最新版|下载地址).*$/i,"").slice(0,300);
 }
-$("adminEntry").onclick=()=>{setView("authView");$("phone").focus()};
-$("backPublic").onclick=()=>{setView("publicView");loadPublic()};
-$("authForm").onsubmit=async e=>{
-  e.preventDefault();const btn=$("authSubmit");btn.disabled=true;say("authMessage","正在登录…");
-  try{const result=await api("/login",{method:"POST",body:JSON.stringify({phone:$("phone").value.trim(),password:$("password").value})});token=result.token;user=result.user;localStorage.setItem("yhy_session",token);renderAuth();if(pendingCapture)openCollect(pendingCapture);}
-  catch(err){say("authMessage",err.message)}finally{btn.disabled=false;}
-};
-$("signOut").onclick=async()=>{try{await api("/logout",{method:"POST"})}catch{}token="";user=null;localStorage.removeItem("yhy_session");renderAuth()};
-function noteCard(n,publicMode=false){
-  const card=document.createElement("article");card.className="note-card";
-  if(n.image_url){const img=document.createElement("img");img.className="note-image";img.src=n.image_url;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();card.append(img);}
-  const body=document.createElement("div");body.className="note-card-body";
-  const title=document.createElement("h3");title.textContent=n.title||n.url||"未命名笔记";
-  const desc=document.createElement("p");desc.textContent=(n.summary||n.description||n.content||"暂无摘要").slice(0,180);
-  const url=document.createElement("a");url.className="note-url";url.href=n.url||"#";url.target="_blank";url.rel="noopener noreferrer";url.textContent=(n.url||"").replace(/^https?:\/\//,"").slice(0,90);url.onclick=e=>e.stopPropagation();
-  const meta=document.createElement("small");meta.textContent="更新于 "+dateText(n.updated_at||n.created_at);
-  const tags=document.createElement("div");tags.className="tag-list";(n.tags||[]).forEach(t=>{const s=document.createElement("span");s.textContent=t;tags.append(s)});
-  body.append(title,desc,url,tags,meta);card.append(body);
-  card.onclick=()=>publicMode?openPublicNote(n.id):openEditor(n);
-  return card;
+function extractUpdate(raw,title){
+ const lines=String(raw||"").replace(/\r/g,"").split("\n").map(x=>clean(x.replace(/^[-*•·\d.、]+\s*/,""))).filter(Boolean);
+ const keys=/更新内容|更新日志|更新说明|版本更新|本次更新|修复|新增|优化|改进|支持|移除|适配|升级|变更|changelog|what.?s new|release notes/i;
+ let start=lines.findIndex(x=>keys.test(x));
+ let picked=start>=0?lines.slice(start+1):lines.filter(x=>x!==title);
+ picked=picked.filter(x=>!/^https?:\/\//i.test(x)&&!/^版本[:：]?\s*\d/i.test(x)&&x.length>2);
+ const result=picked.join("\n").trim();
+ return (result||lines.filter(x=>x!==title).slice(0,12).join("\n")||"请补充本次更新内容。").slice(0,8000);
 }
-async function loadNotes(){
-  try{const r=await api("/notes");notes=r.notes||[];renderNotes();}
-  catch(e){say("topStatus","云端读取失败："+e.message);show("noteEmpty",true);}
+function parseRaw(raw){
+ const lines=String(raw||"").replace(/\r/g,"").split("\n").map(clean).filter(Boolean);
+ const title=normalizeTitle(lines.find(x=>x.length>2&&!/^https?:\/\//i.test(x)&&!/^(更新内容|更新日志|更新说明|支持平台|支持端)/i.test(x))||"");
+ const platforms=platformDetect(raw);
+ return {title,platforms,content:extractUpdate(raw,title)};
 }
-function renderNotes(){
-  const q=$("noteSearch").value.trim().toLowerCase(),grid=$("noteGrid");grid.innerHTML="";
-  const rows=notes.filter(n=>!q||[n.title,n.description,n.content,n.url,(n.tags||[]).join(" ")].join(" ").toLowerCase().includes(q));
-  rows.forEach(n=>grid.append(noteCard(n,false)));show("noteEmpty",rows.length===0);
+function platformsFromValue(v){return [...new Set(String(v||"").split(/[,，、;；|｜\n]+/).map(clean).filter(Boolean))].slice(0,12)}
+function displayPlatforms(v){
+ const list=Array.isArray(v)?v:platformsFromValue(v);
+ return list.length?list:["待确认"];
 }
-$("noteSearchBtn").onclick=renderNotes;$("noteSearch").addEventListener("keydown",e=>{if(e.key==="Enter")renderNotes()});
+function platformClass(v){const s=String(v).toLowerCase();if(s.includes("android"))return "android";if(s.includes("windows"))return "windows";if(s.includes("ios"))return "ios";if(s.includes("mac"))return "mac";if(s.includes("linux"))return "linux";return "web"}
+function createReleaseCard(n,admin=false){
+ const card=document.createElement("article");card.className="release-card";
+ const head=document.createElement("div");head.className="release-main";
+ const title=document.createElement("h3");title.textContent=n.title||"未命名资源";
+ const pTitle=document.createElement("div");pTitle.className="field-label";pTitle.textContent="标题";
+ head.append(pTitle,title);
+ const platformBox=document.createElement("div");platformBox.className="release-field";
+ const pLabel=document.createElement("div");pLabel.className="field-label";pLabel.textContent="支持端";
+ const tags=document.createElement("div");tags.className="platform-tags";
+ displayPlatforms(n.tags||[]).forEach(v=>{const tag=document.createElement("span");tag.className="platform-tag "+platformClass(v);tag.textContent=v;tags.append(tag)});
+ platformBox.append(pLabel,tags);
+ const update=document.createElement("div");update.className="release-field update-field";
+ const uLabel=document.createElement("div");uLabel.className="field-label";uLabel.textContent="更新内容";
+ const body=document.createElement("p");body.className="update-text";body.textContent=n.summary||n.description||n.content||"暂无更新说明";
+ update.append(uLabel,body);
+ card.append(head,platformBox,update);
+ if(admin){
+  const actions=document.createElement("div");actions.className="card-actions";
+  const edit=document.createElement("button");edit.className="btn btn-soft";edit.textContent="编辑";edit.onclick=()=>loadEditor(n);
+  const del=document.createElement("button");del.className="btn btn-danger";del.textContent="删除";del.onclick=()=>deleteItem(n);
+  actions.append(edit,del);card.append(actions);
+ }
+ return card;
+}
+function renderList(list,container,admin=false){
+ container.innerHTML="";
+ list.forEach(n=>container.append(createReleaseCard(n,admin)));
+}
 async function loadPublic(){
-  const q=$("publicSearch").value.trim(),grid=$("publicGrid");grid.innerHTML="";
-  try{const r=await api("/public/notes"+(q?"?q="+encodeURIComponent(q):""));const rows=r.notes||[];rows.forEach(n=>grid.append(noteCard(n,true)));show("publicEmpty",rows.length===0);}
-  catch(e){show("publicEmpty",true);$("publicEmpty").querySelector("p").textContent=API?"公开笔记读取失败："+e.message:"尚未配置云端 API 地址，前端页面已就绪，等待后端部署。";}
+ const q=$("publicSearch").value.trim();
+ try{
+  const r=await api("/public/notes"+(q?"?q="+encodeURIComponent(q):""));
+  const rows=(r.notes||[]).filter(n=>!q||[n.title,n.summary,n.description,JSON.stringify(n.tags||[])].join(" ").toLowerCase().includes(q.toLowerCase()));
+  items=rows;renderList(rows,$("publicList"));show("publicEmpty",rows.length===0);
+ }catch(e){say("serviceStatus","资源读取失败");show("publicEmpty",true);say("publicEmpty",e.message)}
 }
-$("publicSearchBtn").onclick=loadPublic;$("publicSearch").addEventListener("keydown",e=>{if(e.key==="Enter")loadPublic()});
-function openCollect(prefill=""){
-  if(!user){pendingCapture=prefill;setView("authView");say("authMessage","请先以管理员身份登录，随后即可收集分享过来的网页。");return;}
-  $("collectUrl").value=prefill||"";say("collectMessage","");show("collectDialog",true);$("collectUrl").focus();
+async function loadAdmin(){
+ try{
+  const r=await api("/notes");items=r.notes||[];renderList(items,$("adminList"),true);
+  say("itemCount",items.length+" 条");show("adminEmpty",items.length===0);
+ }catch(e){say("serviceStatus","云端读取失败");}
 }
-$("newNote").onclick=()=>openCollect();$("firstNote").onclick=()=>openCollect();
-$("closeCollect").onclick=()=>show("collectDialog",false);
-$("collectDialog").addEventListener("click",e=>{if(e.target===$("collectDialog"))show("collectDialog",false)});
-$("collectForm").onsubmit=async e=>{
-  e.preventDefault();const btn=$("collectSubmit"),url=$("collectUrl").value.trim();btn.disabled=true;say("collectMessage","正在读取网页并保存到云端…");
-  try{const r=await api("/notes",{method:"POST",body:JSON.stringify({url})});notes.unshift(r.note);renderNotes();show("collectDialog",false);openEditor(r.note);pendingCapture="";}
-  catch(err){say("collectMessage","收集失败："+err.message);}
-  finally{btn.disabled=false;}
+function switchView(view){
+ show("publicView",view==="public");show("authView",view==="auth");show("adminView",view==="admin");
+ show("adminEntry",view!=="admin"&&!user);show("logout",view==="admin"&&!!user);
+}
+function openBlank(){
+ editing=null;$("releaseForm").reset();$("formHeading").textContent="发布新资源";$("publishBtn").textContent="发布资源";say("saveState","未发布");say("formMessage","");
+ $("releaseForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function loadEditor(n){
+ editing=n;$("formHeading").textContent="编辑资源";$("publishBtn").textContent="保存修改";
+ $("sourceUrl").value=n.url||"";$("rawInput").value="";
+ $("releaseTitle").value=n.title||"";$("releasePlatforms").value=(n.tags||[]).join("、");
+ $("releaseContent").value=n.summary||n.description||n.content||"";
+ say("saveState","编辑中");say("formMessage","");$("releaseForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function deleteItem(n){
+ if(!confirm("确定删除这条资源吗？"))return;
+ try{await api("/notes/"+n.id,{method:"DELETE"});await loadAdmin();say("serviceStatus","已删除");}
+ catch(e){alert("删除失败："+e.message)}
+}
+$("adminEntry").onclick=()=>switchView("auth");
+$("backPublic").onclick=()=>{switchView("public");loadPublic()};
+$("loginForm").onsubmit=async e=>{
+ e.preventDefault();$("loginBtn").disabled=true;say("loginMessage","正在登录…");
+ try{
+  const r=await api("/login",{method:"POST",body:JSON.stringify({phone:$("phone").value.trim(),password:$("password").value})});
+  token=r.token;user=r.user;localStorage.setItem("yhy_session",token);switchView("admin");say("serviceStatus","管理员已登录");loadAdmin();
+ }catch(err){say("loginMessage",err.message)}
+ finally{$("loginBtn").disabled=false}
 };
-function openEditor(n){
-  activeNote=n;$("noteUrl").value=n.url||"";$("noteTitle").value=n.title||"";$("noteDescription").value=n.description||"";
-  $("noteContent").value=n.content||"";$("noteSummary").value=n.summary||"";$("noteTags").value=(n.tags||[]).join(", ");$("notePublic").checked=!!n.is_public;
-  say("charCount",Array.from($("noteContent").value).length+" 字");say("saveStatus","已同步");setView("editorView");window.scrollTo(0,0);
+$("logout").onclick=async()=>{try{await api("/logout",{method:"POST"})}catch{}token="";user=null;localStorage.removeItem("yhy_session");switchView("public");loadPublic()};
+$("publicSearchBtn").onclick=loadPublic;$("publicSearch").addEventListener("keydown",e=>{if(e.key==="Enter")loadPublic()});
+$("newRelease").onclick=openBlank;$("cancelEdit").onclick=openBlank;
+$("autoIdentify").onclick=async()=>{
+ const raw=$("rawInput").value.trim(),url=$("sourceUrl").value.trim(),btn=$("autoIdentify");
+ if(!raw&&!url){say("formMessage","请先粘贴原始内容或填写网页链接。");return}
+ btn.disabled=true;say("formMessage","正在识别标题、平台和更新内容…");
+ try{
+  let source=raw;
+  if(url){
+   const r=await api("/notes/extract",{method:"POST",body:JSON.stringify({url})});
+   const page=r.page;source=[page.title,page.description,page.content].filter(Boolean).join("\n");
+   if(!$("releaseTitle").value.trim())$("releaseTitle").value=normalizeTitle(page.title);
+  }
+  const parsed=parseRaw(source);
+  if(!$("releaseTitle").value.trim()&&parsed.title)$("releaseTitle").value=parsed.title;
+  if(!$("releasePlatforms").value.trim())$("releasePlatforms").value=parsed.platforms.join("、");
+  if(!$("releaseContent").value.trim())$("releaseContent").value=parsed.content;
+  say("formMessage","识别完成，请检查三项内容后发布。");
+ }catch(e){say("formMessage","识别失败："+e.message)}
+ finally{btn.disabled=false}
+};
+$("releaseForm").onsubmit=async e=>{
+ e.preventDefault();
+ const title=normalizeTitle($("releaseTitle").value),platforms=platformsFromValue($("releasePlatforms").value),content=clean($("releaseContent").value);
+ if(!title||!platforms.length||!content){say("formMessage","标题、支持端和更新内容都需要填写。");return}
+ const btn=$("publishBtn");btn.disabled=true;say("saveState","正在保存…");say("formMessage","正在保存到云端…");
+ try{
+  const url=$("sourceUrl").value.trim()||("https://manual.youhuyan.invalid/resource/"+(editing?.id||crypto.randomUUID()));
+  const payload={url,title,description:"",content,summary:content,tags:platforms,is_public:true};
+  if(editing)await api("/notes/"+editing.id,{method:"PUT",body:JSON.stringify(payload)});
+  else await api("/notes",{method:"POST",body:JSON.stringify(payload)});
+  say("saveState","已同步到云端");say("formMessage","发布成功，已按更新时间自动排序。");
+  await loadAdmin();openBlank();
+ }catch(err){say("saveState","保存失败");say("formMessage","保存失败："+err.message)}
+ finally{btn.disabled=false}
+};
+$("year").textContent=new Date().getFullYear();
+async function init(){
+ if(!API)say("serviceStatus","等待配置云端 API");
+ try{
+  if(token){const r=await api("/me");user=r.user;switchView("admin");say("serviceStatus","云端后台已连接");await loadAdmin();return}
+ }catch{token="";localStorage.removeItem("yhy_session")}
+ switchView("public");await loadPublic();
 }
-function editorPayload(){return {title:$("noteTitle").value.trim(),description:$("noteDescription").value,content:$("noteContent").value,summary:$("noteSummary").value,tags:$("noteTags").value,is_public:$("notePublic").checked};}
-async function saveNote(){
-  if(!activeNote)return;
-  say("saveStatus","正在保存…");
-  try{const r=await api("/notes/"+activeNote.id,{method:"PUT",body:JSON.stringify(editorPayload())});activeNote=r.note;const i=notes.findIndex(n=>n.id===activeNote.id);if(i>=0)notes[i]=activeNote;say("saveStatus","已保存到云端 · "+new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}));}
-  catch(e){say("saveStatus","保存失败："+e.message);}
-}
-function scheduleSave(){say("charCount",Array.from($("noteContent").value).length+" 字");say("saveStatus","有未保存修改");clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saving=saving.then(saveNote)},850);}
-["noteTitle","noteDescription","noteContent","noteSummary","noteTags","notePublic"].forEach(id=>$(id).addEventListener(id==="notePublic"?"change":"input",scheduleSave));
-$("saveNow").onclick=async()=>{clearTimeout(saveTimer);await saveNote()};
-$("backHome").onclick=async()=>{clearTimeout(saveTimer);await saving;await saveNote();setView("workspace");renderNotes()};
-$("deleteNote").onclick=async()=>{if(!activeNote||!confirm("确定删除这条笔记吗？删除后无法恢复。"))return;clearTimeout(saveTimer);try{await api("/notes/"+activeNote.id,{method:"DELETE"});notes=notes.filter(n=>n.id!==activeNote.id);activeNote=null;setView("workspace");renderNotes()}catch(e){alert("删除失败："+e.message)}};
-$("shareBtn").onclick=async()=>{clearTimeout(saveTimer);await saveNote();try{const r=await api("/notes/"+activeNote.id+"/share",{method:"POST"});activeNote=r.note;const u=new URL(location.href);u.search="";u.searchParams.set("share",activeNote.share_token);$("shareUrl").value=u.toString();show("shareDialog",true)}catch(e){alert("生成分享链接失败："+e.message)}};
-$("closeShare").onclick=()=>show("shareDialog",false);$("shareDialog").addEventListener("click",e=>{if(e.target===$("shareDialog"))show("shareDialog",false)});
-$("copyShare").onclick=async()=>{try{await navigator.clipboard.writeText($("shareUrl").value);say("shareMessage","链接已复制。")}catch{$("shareUrl").select();say("shareMessage","请长按链接并复制。")}};
-async function openPublicNote(id){
-  try{const r=await api("/public/notes/"+id),n=r.note;setView("shareView");say("sharedTitle",n.title||"未命名笔记");say("sharedDescription",n.summary||n.description||"");$("sharedBody").textContent=n.content||"（暂无正文内容）";$("sharedSource").href=n.url||"#";say("sharedUpdated","最后更新："+dateText(n.updated_at));document.title=(n.title||"公开笔记")+"｜尤湖沿智能笔记";}
-  catch(e){alert("读取笔记失败："+e.message);}
-}
-async function loadShared(){
-  try{const r=await api("/share/"+shareToken),n=r.note;
-    if(n){say("sharedTitle",n.title||"未命名笔记");say("sharedDescription",n.summary||n.description||"");$("sharedBody").textContent=n.content||"（暂无正文内容）";$("sharedSource").href=n.url||"#";say("sharedUpdated","最后更新："+dateText(n.updated_at));}
-    else {const d=r.document;say("sharedTitle",d.title||"分享文档");say("sharedDescription","");$("sharedBody").textContent=d.body||"";$("sharedSource").hidden=true;say("sharedUpdated","最后更新："+dateText(d.updated_at));}
-  }catch(e){say("sharedTitle","分享内容不存在");$("sharedBody").textContent=e.message;}
-}
-if(pendingCapture){try{history.replaceState(null,"",location.pathname+location.hash)}catch{}}
 init();
 })();
