@@ -25,13 +25,26 @@ function safeHttpUrl(raw) {
 async function extractPage(rawUrl) {
   const target=safeHttpUrl(rawUrl);
   if(!target) throw new Error("链接必须是有效的公网 HTTP/HTTPS 地址。");
-  const response=await fetch(target.toString(),{
-    headers:{"user-agent":"YouhuyanSmartNotes/1.0 (+https://github.com/huqingci1234/youhuyan-cloud-notes)","accept":"text/html,application/xhtml+xml"},
-    redirect:"follow",
-    signal:AbortSignal.timeout(15000)
-  });
-  const finalUrl=safeHttpUrl(response.url || target.toString());
-  if(!finalUrl) throw new Error("网页跳转到了不允许访问的地址。");
+  let current=target,response=null;
+  for(let hop=0;hop<6;hop++){
+    response=await fetch(current.toString(),{
+      headers:{"user-agent":"YouhuyanSmartNotes/1.0 (+https://github.com/huqingci1234/youhuyan-cloud-notes)","accept":"text/html,application/xhtml+xml"},
+      redirect:"manual",
+      signal:AbortSignal.timeout(15000)
+    });
+    if([301,302,303,307,308].includes(response.status)){
+      const location=response.headers.get("location");
+      if(!location)throw new Error("网页跳转地址无效。");
+      const next=safeHttpUrl(new URL(location,current).toString());
+      if(!next)throw new Error("网页跳转到了不允许访问的地址。");
+      current=next;
+      continue;
+    }
+    break;
+  }
+  if(!response || [301,302,303,307,308].includes(response.status))throw new Error("网页跳转次数过多。");
+  const finalUrl=safeHttpUrl(current.toString());
+  if(!finalUrl)throw new Error("网页跳转到了不允许访问的地址。");
   if(!response.ok) throw new Error("网页读取失败，HTTP "+response.status);
   const type=response.headers.get("content-type")||"";
   if(!type.toLowerCase().includes("text/html")) throw new Error("当前链接不是可提取的 HTML 网页。");
