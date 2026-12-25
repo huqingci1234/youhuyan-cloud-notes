@@ -2,30 +2,45 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f7fb"><meta name="description" content="尤湖沿云文档：在线编辑、自动保存，固定链接分享。">
-<title>尤湖沿云文档</title><link rel="stylesheet" href="./styles.css">
+<meta name="theme-color" content="#f5f7fb"><meta name="description" content="尤湖沿智能笔记：收集网页链接、提取内容、整理标签并云端同步。">
+<title>尤湖沿智能笔记</title><link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 <div class="app">
-<header class="topbar"><a class="brand" href="./"><span class="brand-mark">Y</span><span>尤湖沿云文档<small>YOUHUYAN CLOUD DOCS</small></span></a><div id="topStatus" class="top-status">安全的个人空间</div></header>
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark">Y</span><span>尤湖沿智能笔记<small>YOUHUYAN SMART NOTES</small></span></a><div class="top-actions"><span id="topStatus" class="top-status">云端同步空间</span><button id="adminEntry" class="ghost">管理员入口</button></div></header>
 <main>
-<section id="authView" class="auth-wrap">
-<div class="intro"><span class="eyebrow">YOUR WORDS, ALWAYS IN SYNC</span><h1>把想法写下来，<br><em>让分享始终保持最新。</em></h1><p>你的文档保存在云端。编辑一次，分享链接就自动呈现最新内容。</p><div class="feature-row"><span>✓ 自动保存</span><span>✓ 固定分享链接</span><span>✓ 默认仅查看</span></div></div>
-<div class="auth-card"><div class="auth-tabs"><span class="tab active">管理员登录</span></div><form id="authForm"><label>管理员手机号<input id="phone" type="tel" inputmode="numeric" autocomplete="username" placeholder="请输入管理员手机号" required></label><label>密码<input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="至少 8 位" required></label><button class="primary wide" id="authSubmit">登录</button></form><p id="authMessage" class="message" aria-live="polite">管理员使用手机号和密码登录；访客无需账号，只能查看分享内容。</p></div>
+<section id="authView" class="auth-wrap" hidden>
+<div class="intro"><span class="eyebrow">YOUR LINKS, KNOWLEDGE & NOTES</span><h1>收藏有价值的内容，<br><em>让知识随时可用。</em></h1><p>粘贴网页链接或从手机分享菜单收集，自动提取标题、摘要和正文，并在云端持续保存。</p><div class="feature-row"><span>✓ 网页自动提取</span><span>✓ 标签与搜索</span><span>✓ 多设备同步</span></div></div>
+<div class="auth-card"><div class="auth-tabs"><span class="tab active">管理员登录</span></div><form id="authForm"><label>管理员手机号<input id="phone" type="tel" inputmode="numeric" autocomplete="username" placeholder="请输入管理员手机号" required></label><label>密码<input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="请输入密码" required></label><button class="primary wide" id="authSubmit">登录</button></form><p id="authMessage" class="message" aria-live="polite">仅管理员可以新增、编辑和删除笔记；访客无需登录即可浏览公开内容。</p><button id="backPublic" class="text-button">返回公开笔记</button></div>
+</section>
+<section id="publicView" hidden>
+<div class="workspace-head"><div><span class="eyebrow">PUBLIC KNOWLEDGE LIBRARY</span><h1>尤湖沿公开笔记</h1><p>浏览、搜索已公开的网页笔记；点击原文可访问来源网站。</p></div></div>
+<div class="search-row"><input id="publicSearch" type="search" placeholder="搜索标题、内容、标签或网址"><button id="publicSearchBtn" class="primary">搜索</button></div>
+<div id="publicGrid" class="note-grid"></div><div id="publicEmpty" class="empty" hidden><h2>暂时没有公开笔记</h2><p>管理员发布公开内容后，会显示在这里。</p></div>
 </section>
 <section id="workspace" hidden>
-<div class="workspace-head"><div><span class="eyebrow">YOUR WORKSPACE</span><h1>我的文档</h1><p>内容自动保存到云端，分享链接始终显示最新版本。</p></div><div class="head-actions"><span id="userEmail" class="user-email"></span><button id="signOut" class="ghost">退出</button><button id="newDoc" class="primary">＋ 新建文档</button></div></div>
-<div id="docGrid" class="doc-grid"></div>
-<div id="emptyState" class="empty" hidden><div class="empty-icon">文</div><h2>从第一篇文档开始</h2><p>创建文档后即可编辑，并生成只读分享链接。</p><button class="primary" id="emptyCreate">创建第一篇文档</button></div>
+<div class="workspace-head"><div><span class="eyebrow">YOUR CLOUD LIBRARY</span><h1>我的笔记</h1><p>网页内容和编辑修改保存在云端，不依赖当前手机。</p></div><div class="head-actions"><span id="userPhone" class="user-email"></span><button id="signOut" class="ghost">退出</button><button id="newNote" class="primary">＋ 收集网页</button></div></div>
+<div class="search-row"><input id="noteSearch" type="search" placeholder="搜索我的笔记"><button id="noteSearchBtn" class="primary">搜索</button></div>
+<div id="noteGrid" class="note-grid"></div>
+<div id="noteEmpty" class="empty" hidden><div class="empty-icon">链</div><h2>从第一个网页开始收集</h2><p>粘贴链接，系统会尝试提取标题、描述、图片和正文。</p><button class="primary" id="firstNote">收集第一个网页</button></div>
 </section>
 <section id="editorView" hidden>
-<div class="editor-toolbar"><div class="toolbar-left"><button id="backHome" class="ghost">← 我的文档</button><button id="deleteDoc" class="ghost">删除文档</button></div><div class="toolbar-right"><span id="saveStatus" class="save-status">云端自动保存</span><button id="shareBtn" class="ghost">分享</button></div></div>
-<div class="editor-paper"><input id="docTitle" class="doc-title" maxlength="180" placeholder="无标题文档" aria-label="文档标题"><div class="paper-meta">仅你可以编辑 · 分享链接默认仅查看</div><textarea id="docBody" class="doc-body" placeholder="从这里开始写下你的内容……"></textarea></div>
-<div class="editor-foot"><span id="charCount">0 字</span><span>你的修改会自动同步到云端</span></div>
-</section>
-<section id="shareView" hidden class="share-wrap"><div class="share-head"><a class="brand" href="./"><span class="brand-mark">Y</span><span>尤湖沿云文档<small>SHARED DOCUMENT</small></span></a><span class="readonly-pill">只读分享</span></div><article class="shared-paper"><div class="paper-meta">尤湖沿云文档 · 分享阅读</div><h1 id="sharedTitle">正在加载文档…</h1><div id="sharedBody" class="shared-body"></div><div class="shared-updated" id="sharedUpdated"></div></article><p class="share-note">此链接仅供查看，编辑权限仅属于文档所有者。</p></section>
-</main><footer>© <span id="year"></span> 尤湖沿科技 · 尤湖沿云文档</footer>
+<div class="editor-toolbar"><div class="toolbar-left"><button id="backHome" class="ghost">← 我的笔记</button><button id="deleteNote" class="ghost">删除</button></div><div class="toolbar-right"><span id="saveStatus" class="save-status">云端自动保存</span><button id="shareBtn" class="ghost">固定分享链接</button><button id="saveNow" class="primary">保存</button></div></div>
+<div class="editor-paper">
+<label>网页链接<input id="noteUrl" class="url-input" type="url" readonly></label>
+<label>标题<input id="noteTitle" class="title-input" maxlength="300" placeholder="网页标题"></label>
+<label>网页描述<textarea id="noteDescription" class="short-text" rows="2" placeholder="网页简介"></textarea></label>
+<label>正文内容<textarea id="noteContent" class="note-content" placeholder="提取的网页正文，也可以在这里补充自己的笔记……"></textarea></label>
+<label>个人摘要<textarea id="noteSummary" class="short-text" rows="3" placeholder="写下自己的摘要或重点（AI 摘要功能待后续接入）"></textarea></label>
+<label>标签<input id="noteTags" class="url-input" placeholder="多个标签用逗号分隔，例如：安卓,工具,教程"></label>
+<label class="public-toggle"><input id="notePublic" type="checkbox"> 公开到访客笔记库（访客只读）</label>
+<div class="editor-foot"><span id="charCount">0 字</span><span>修改后自动同步到云端</span></div>
 </div>
-<div id="shareDialog" class="modal" hidden><div class="modal-card"><button id="closeModal" class="modal-close" aria-label="关闭">×</button><span class="eyebrow">SHARE LINK</span><h2>分享这篇文档</h2><p>任何获得链接的人都可以查看最新内容，但不能修改。</p><div class="share-url-row"><input id="shareUrl" readonly><button id="copyShare" class="primary">复制链接</button></div><div id="shareMessage" class="message"></div></div></div>
+</section>
+<section id="shareView" hidden class="share-wrap"><div class="share-head"><a class="brand" href="./"><span class="brand-mark">Y</span><span>尤湖沿智能笔记<small>SHARED NOTE</small></span></a><span class="readonly-pill">只读分享</span></div><article class="shared-paper"><div class="paper-meta">尤湖沿智能笔记 · 分享阅读</div><h1 id="sharedTitle">正在加载笔记…</h1><p id="sharedDescription"></p><div id="sharedBody" class="shared-body"></div><a id="sharedSource" class="source-link" target="_blank" rel="noopener noreferrer">打开原网页</a><div class="shared-updated" id="sharedUpdated"></div></article><p class="share-note">此链接仅供查看，内容更新后链接保持不变。</p></section>
+</main><footer>© <span id="year"></span> 尤湖沿科技 · 尤湖沿智能笔记</footer>
+</div>
+<div id="collectDialog" class="modal" hidden><div class="modal-card"><button id="closeCollect" class="modal-close" aria-label="关闭">×</button><span class="eyebrow">SAVE A WEB PAGE</span><h2>收集网页</h2><p>粘贴网址后，系统会自动尝试读取网页信息和正文。</p><form id="collectForm"><input id="collectUrl" type="url" placeholder="https://example.com/article" required><button id="collectSubmit" class="primary wide">提取并保存</button></form><div id="collectMessage" class="message" aria-live="polite"></div></div></div>
+<div id="shareDialog" class="modal" hidden><div class="modal-card"><button id="closeShare" class="modal-close" aria-label="关闭">×</button><span class="eyebrow">PERMANENT SHARE LINK</span><h2>固定分享链接</h2><p>内容更新后，原分享链接仍会显示最新版本。</p><div class="share-url-row"><input id="shareUrl" readonly><button id="copyShare" class="primary">复制链接</button></div><div id="shareMessage" class="message"></div></div></div>
 <script src="./config.js"></script><script src="./app.js"></script>
 </body></html>
