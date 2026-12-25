@@ -9,6 +9,7 @@ on:
       - "cloud-docs/styles.css"
       - "cloud-docs/config.js"
       - "cloud-docs/LICENSE"
+      - "cloud-docs/jwks.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -32,14 +33,6 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Inject Worker API URL
-        env:
-          YHY_API_BASE: ${{ vars.YHY_API_BASE }}
-        run: |
-          if [ -z "$YHY_API_BASE" ]; then
-            echo "::warning::Repository variable YHY_API_BASE is not set; the site will load but cloud API features will remain unavailable."
-          fi
-          printf 'window.YHY_API_BASE = "%s";\n' "$YHY_API_BASE" > cloud-docs/config.js
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
