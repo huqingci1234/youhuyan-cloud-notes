@@ -20,6 +20,7 @@ function init(){
   setBackendStatus();
   if(shareToken){setView("shareView");loadShared();return;}
   if(token){api("/me").then(r=>{user=r.user;renderAuth();if(pendingCapture)openCollect(pendingCapture)}).catch(()=>{token="";localStorage.removeItem("yhy_session");renderAuth()});}
+  else if(pendingCapture){setView("authView");say("authMessage","请先以管理员身份登录，随后会自动收集刚刚分享的网页。");}
   else renderAuth();
 }
 function renderAuth(){
