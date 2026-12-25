@@ -9,40 +9,40 @@
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
 <div class="app">
 <header class="topbar">
- <a class="brand" href="./"><span class="brand-mark">Y</span><span>尤湖沿资源发布中心<small>YOUHUYAN RESOURCE HUB</small></span></a>
+ <a class="brand" href="./"><span class="brand-mark">尤</span><span>尤湖沿资源发布中心</span></a>
  <div class="top-actions"><span id="serviceStatus" class="service-status">云端资源库</span><button id="adminEntry" class="btn btn-outline">管理员入口</button><button id="logout" class="btn btn-outline" hidden>退出</button></div>
 </header>
 <main>
 <section class="hero">
- <div class="hero-copy"><span class="eyebrow"><i></i> SMART RESOURCE LIBRARY</span><h1>资源更新，<em>一目了然。</em></h1><p>自动识别资源标题、支持平台与更新内容，统一整理、统一排序。</p></div>
- <div class="hero-orbit"><div class="orbit-core">YH</div><span class="orbit-dot dot-one"></span><span class="orbit-dot dot-two"></span><span class="orbit-dot dot-three"></span></div>
+ <div class="hero-copy"><span class="eyebrow"><i></i> 智能资源整理</span><h1>资源更新，<em>一目了然。</em></h1><p>自动识别资源标题、支持平台与更新内容，统一整理、统一排序。</p></div>
+ <div class="hero-orbit"><div class="orbit-core">资源</div><span class="orbit-dot dot-one"></span><span class="orbit-dot dot-two"></span><span class="orbit-dot dot-three"></span></div>
 </section>
 <section id="publicView" class="panel">
- <div class="section-head"><div><span class="eyebrow">LATEST RELEASES</span><h2>资源更新</h2><p>最新发布内容优先显示</p></div><div class="search-wrap"><input id="publicSearch" type="search" placeholder="搜索资源标题、平台或更新内容"><button id="publicSearchBtn" class="btn btn-primary">搜索</button></div></div>
+ <div class="section-head"><div><span class="eyebrow">最新发布</span><h2>资源更新</h2><p>最新发布内容优先显示</p></div><div class="search-wrap"><input id="publicSearch" type="search" placeholder="搜索资源标题、平台或更新内容"><button id="publicSearchBtn" class="btn btn-primary">搜索</button></div></div>
  <div id="publicList" class="release-list"></div><div id="publicEmpty" class="empty" hidden>暂时还没有发布资源。</div>
 </section>
 <section id="authView" class="auth-panel" hidden>
- <div class="auth-decoration"><span class="eyebrow">ADMIN ACCESS</span><h2>管理员登录</h2><p>只有管理员可以发布、编辑和删除资源。</p></div>
+ <div class="auth-decoration"><span class="eyebrow">后台管理</span><h2>管理员登录</h2><p>只有管理员可以发布、编辑和删除资源。</p></div>
  <form id="loginForm" class="auth-form"><label>管理员手机号<input id="phone" type="tel" inputmode="numeric" autocomplete="username" placeholder="管理员手机号" required></label><label>密码<input id="password" type="password" autocomplete="current-password" placeholder="登录密码" required></label><button id="loginBtn" class="btn btn-primary full">登录后台</button><p id="loginMessage" class="message" aria-live="polite"></p><button type="button" id="backPublic" class="link-btn">返回资源列表</button></form>
 </section>
 <section id="adminView" hidden>
- <div class="admin-heading"><div><span class="eyebrow">CONTENT MANAGEMENT</span><h2>资源发布后台</h2><p>填写内容或粘贴更新原文，自动识别后再发布。</p></div><button id="newRelease" class="btn btn-primary">＋ 新建资源</button></div>
+ <div class="admin-heading"><div><span class="eyebrow">内容管理</span><h2>资源发布后台</h2><p>填写内容或粘贴更新原文，自动识别后再发布。</p></div><button id="newRelease" class="btn btn-primary">＋ 新建资源</button></div>
  <div class="admin-grid">
   <form id="releaseForm" class="editor-panel">
-   <div class="editor-title"><div><span class="eyebrow">RESOURCE EDITOR</span><h3 id="formHeading">发布新资源</h3></div><span id="saveState" class="save-state">未发布</span></div>
+   <div class="editor-title"><div><span class="eyebrow">资源编辑</span><h3 id="formHeading">发布新资源</h3></div><span id="saveState" class="save-state">未发布</span></div>
    <label>资源链接（可选）<input id="sourceUrl" type="url" placeholder="https://..."></label>
    <label>粘贴原始内容（可选，点击自动识别）<textarea id="rawInput" rows="5" placeholder="粘贴资源介绍、更新日志或网页内容，系统会尝试识别标题、支持端和更新内容。"></textarea></label>
    <button type="button" id="autoIdentify" class="btn btn-soft full">✦ 自动识别并整理</button>
    <div class="field-divider"><span>最终发布内容 · 仅三项</span></div>
    <label>标题<input id="releaseTitle" maxlength="300" placeholder="资源标题" required></label>
-   <label>支持端<input id="releasePlatforms" placeholder="例如：Android、Android TV、Windows" required></label>
+   <label>支持端<input id="releasePlatforms" placeholder="例如：安卓、安卓电视、Windows" required></label>
    <label>更新内容<textarea id="releaseContent" rows="6" placeholder="整理后的更新内容" required></textarea></label>
    <div class="form-actions"><button type="button" id="cancelEdit" class="btn btn-outline">取消</button><button id="publishBtn" class="btn btn-primary">发布资源</button></div>
    <p id="formMessage" class="message" aria-live="polite"></p>
   </form>
-  <aside class="guide-panel"><span class="eyebrow">AUTO SORTING</span><h3>自动整理规则</h3><ul><li><b>标题</b><span>提取资源名称，清理多余前后缀。</span></li><li><b>支持端</b><span>识别 Android、TV、Windows、macOS、iOS、Linux、Web 等平台。</span></li><li><b>更新内容</b><span>优先提取更新日志，清理无关网页文字。</span></li></ul><div class="guide-note">发布后按更新时间自动排序，访客页面只展示标题、支持端、更新内容。</div></aside>
+  <aside class="guide-panel"><span class="eyebrow">自动整理</span><h3>自动整理规则</h3><ul><li><b>标题</b><span>提取资源名称，清理多余前后缀。</span></li><li><b>支持端</b><span>识别安卓、电视、Windows、苹果手机、苹果电脑等平台。</span></li><li><b>更新内容</b><span>优先提取更新日志，清理无关网页文字。</span></li></ul><div class="guide-note">发布后按更新时间自动排序，访客页面只展示标题、支持端、更新内容。</div></aside>
  </div>
- <div class="admin-list-head"><div><span class="eyebrow">PUBLISHED ITEMS</span><h3>已发布资源</h3></div><span id="itemCount" class="item-count">0 条</span></div>
+ <div class="admin-list-head"><div><span class="eyebrow">已发布内容</span><h3>已发布资源</h3></div><span id="itemCount" class="item-count">0 条</span></div>
  <div id="adminList" class="release-list"></div><div id="adminEmpty" class="empty" hidden>还没有资源，创建第一条吧。</div>
 </section>
 </main>
