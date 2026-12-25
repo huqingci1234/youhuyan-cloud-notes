@@ -12,8 +12,8 @@
 
 ## 尚未完成（不得视为已上线）
 
-- Neon Functions 后端 API 尚未完成部署，前端尚未连通 Neon 数据库。
-- 管理员账号尚未初始化。
+- Neon Functions API 已部署，前端配置已指向该 API；仍需通过实际 HTTP 请求完成健康、登录和笔记读写验收。
+- 管理员账号已在 Neon 数据库初始化，密码以 PBKDF2 加盐哈希保存。
 - GitHub Pages 最新版本尚需确认部署成功。
 - AI 摘要尚未接入；当前摘要栏是人工编辑字段。
 - 图片目前只保存网页的远程预览地址；尚未完成对象存储附件、自动备份和恢复测试。
@@ -37,11 +37,15 @@ Neon 项目：`youhuyan-smart-notes`
 
 分支：`main`
 
-Neon 项目 ID、数据库连接串和任何数据库密码不得写入公开仓库。后端使用 Neon Functions 部署，数据库连接串通过函数 Secret 注入。不要把数据库连接串放入前端 `config.js`、Android APK 或公开日志。
+Neon Functions API 已部署，公开入口为：
+
+`https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws.neon.tech`
+
+数据库使用 Neon Data API；签名令牌仅保存在函数 Secret 中，前端只保存公开 API 地址。数据库启用了 RLS，`authenticated` 角色只能访问管理员自己的记录；访客读取公开笔记由后端接口过滤。Neon 项目 ID、数据库连接串、JWT 和任何密码不得写入公开仓库。
 
 ## 管理员初始化
 
-管理员手机号和登录方式已由项目需求确认。管理员密码只在安全初始化时使用，使用加盐哈希存储；不开放注册或短信验证码登录。初始化凭据必须为一次性 Secret，初始化成功后立即撤销。
+管理员手机号和登录方式已由项目需求确认。管理员账号已创建，密码以 PBKDF2-SHA256 加盐哈希存储；不开放注册或短信验证码登录。
 
 ## Android 构建
 
