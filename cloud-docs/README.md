@@ -59,11 +59,11 @@ npx wrangler d1 create youhuyan-smart-notes
 - Secret `ADMIN_SETUP_TOKEN`：至少 32 位随机初始化令牌，只用于首次初始化。
 - Variable `PUBLIC_SITE_ORIGIN`：`https://huqingci1234.github.io`。
 
-然后把 Worker 的完整 `workers.dev` 地址填入 GitHub 仓库变量 `YHY_API_BASE`，重新运行 Pages 部署工作流。
+然后把 Worker 的完整 `workers.dev` 地址填入 GitHub 仓库变量 `YHY_API_BASE`，重新运行 Pages 部署工作流。若 Pages 工作流在 runner 启动前就失败，请检查仓库 Settings → Pages 的 Source 是否为 GitHub Actions，并检查 Settings → Environments → `github-pages` 是否允许 `feature/smart-notes-v2` 分支部署。
 
 ## 初始化管理员
 
-Worker 部署、D1 schema 应用和上述变量配置完成后，只能初始化一次管理员。向 `/api/admin/initialize` 发送 POST 请求，Header 使用 `x-admin-setup-token`，JSON body 只传入已确认的管理员密码。不要把密码或初始化令牌提交到仓库、网页代码或日志。
+Worker 部署、D1 schema 应用和上述变量配置完成后，只能初始化一次管理员。向 `/api/admin/initialize` 发送 POST 请求，Header 使用 `x-admin-setup-token`，JSON body 只传入已确认的管理员密码。不要把密码或初始化令牌提交到仓库、网页代码或日志。初始化成功后，应从 Worker Secrets 中删除 `ADMIN_SETUP_TOKEN`，避免长期保留一次性初始化凭据。
 
 健康检查：
 
