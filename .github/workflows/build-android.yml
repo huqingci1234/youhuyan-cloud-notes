@@ -1,15 +1,20 @@
-name: Build Android APK
+name: Build 尤湖沿智能笔记 APK
 
 on:
   push:
-    branches: [main]
+    branches: [feature/smart-notes-v2]
     paths:
       - "android-app/**"
+      - "cloud-docs/**"
       - ".github/workflows/build-android.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: smart-notes-android-build
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -24,23 +29,33 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install Android SDK packages
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
+      - name: Verify smart notes sources
+        run: |
+          test -s android-app/app/src/main/java/com/youhuyan/cloudnotes/MainActivity.java
+          test -s cloud-docs/index.html
+          test -s cloud-docs/app.js
+          test -s cloud-docs/worker.js
+          ! grep -R -E "resource-hub|docs/index.html" android-app
+
       - name: Build installable APK
-        run: gradle -p android-app assembleDebug
+        env:
+          CLOUD_NOTES_URL: ${{ secrets.CLOUD_NOTES_URL }}
+        run: gradle -p android-app assembleDebug --no-daemon
+
+      - name: Verify APK output
+        run: |
+          test -s android-app/app/build/outputs/apk/debug/app-debug.apk
+          ls -lh android-app/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Youhuyan-Android-APK
+          name: Youhuyan-Smart-Notes-Android
           path: android-app/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
