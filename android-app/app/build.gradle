@@ -2,7 +2,28 @@ plugins { id 'com.android.application' }
 
 def cloudNotesUrl = (project.findProperty("CLOUD_NOTES_URL") ?: System.getenv("CLOUD_NOTES_URL") ?: "https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws.neon.tech/").toString()
 
+def signingBase64 = System.getenv("ANDROID_KEYSTORE_BASE64")
+def signingStoreFile = file("$buildDir/keys/youhuyan-release.jks")
+if (signingBase64) {
+    signingStoreFile.parentFile.mkdirs()
+    signingStoreFile.bytes = java.util.Base64.decoder.decode(signingBase64)
+}
+
 android {
+    signingConfigs {
+        release {
+            storeFile signingStoreFile
+            storePassword System.getenv("ANDROID_STORE_PASSWORD")
+            keyAlias "youhuyan-release"
+            keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
     namespace 'com.youhuyan.cloudnotes'
     compileSdk 35
 
