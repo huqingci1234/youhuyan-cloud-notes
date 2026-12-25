@@ -1,45 +1,85 @@
-# 尤湖沿云文档
+# 尤湖沿智能笔记
 
-本项目使用 Cloudflare Workers + D1，不依赖 Supabase。
+个人使用的网页收藏与智能笔记系统。前端使用 GitHub Pages 免费地址，云端 API 与持久化数据库使用 Cloudflare Workers + D1。Android APP 通过 WebView 打开同一套页面，并接收 Android 系统分享的网页链接。
 
-## 功能
-- 仅允许配置的作者邮箱注册、登录和退出（密码使用 PBKDF2-SHA256 哈希，登录令牌只以 SHA-256 哈希形式存入数据库）
-- 只有作者本人可以读取和编辑文档；访客无需账号，只能通过分享链接阅读
-- 自动保存；固定分享 token 对应同一文档，更新后分享页自动显示最新内容
-- 分享页匿名只读
-- 手机、电脑自适应页面
+## 当前已实现的代码
 
-## 部署到 Cloudflare
+- 管理员手机号 + 密码登录；不开放普通用户注册。
+- D1 持久化结构：管理员、会话、网页笔记；旧文档表暂时保留用于迁移。
+- 收集网页 URL，尝试提取网页标题、描述、Open Graph 图片和段落正文。
+- 管理员编辑标题、描述、正文、个人摘要和标签；自动保存到云端。
+- 管理员可选择公开笔记；访客免登录浏览、搜索公开笔记和打开原网页。
+- 每条笔记可生成固定分享链接；内容更新后链接不变。
+- Android 接收其他 APP 分享的 text/plain 网页链接，并转交给管理员登录后的收集流程。
 
-1. 在 Cloudflare Dashboard 创建 D1 数据库，名称填写 `youhuyan-cloud-docs`。
-2. 打开 D1 数据库的 Console，执行 `cloud-docs/schema.sql` 中全部 SQL。
-3. 在仓库根目录的 `wrangler.toml` 中，把 `database_id` 的占位文字替换成刚创建的 D1 数据库 ID。
-4. 将 GitHub 仓库连接到 Cloudflare Workers Builds（或在本地安装 Wrangler 后从仓库根目录执行 `npx wrangler deploy`）。部署时 Wrangler 会发布 `cloud-docs/` 静态资源和 Worker API。
-5. 部署成功后，访问 Cloudflare 给出的 `*.workers.dev` 地址。先访问 `/api/health`，应返回 `ok: true`。
+## 目前还未完成
 
-## 本地部署命令
+- Cloudflare D1 尚未创建或绑定，Worker 尚未成功部署。
+- AI 摘要尚未接入；当前摘要栏是人工编辑字段。
+- 图片目前只保存网页的远程预览地址；尚未下载到 R2，附件持久化和备份恢复尚未完成。
+- 尚未完成真机端到端测试、正式签名 APK 和数据恢复测试。
+- GitHub Pages 与 Cloudflare API 的最终地址需要在部署后配置。
+
+因此，当前代码提交和 Android 构建成功都不等于云端服务已上线。
+
+## GitHub Pages
+
+仓库页面地址预计为：
+
+`https://huqingci1234.github.io/youhuyan-cloud-notes/`
+
+Pages 工作流从 `feature/smart-notes-v2` 分支的 `cloud-docs/` 目录发布前端。需要在仓库 Settings → Pages 中确认 Source 为 GitHub Actions，并在 Settings → Secrets and variables → Actions → Variables 中设置：
+
+- `YHY_API_BASE`：部署成功后的 Worker 地址，例如 `https://youhuyan-smart-notes.<你的 workers.dev 子域>.workers.dev`。
+
+该值是公开 API 地址，不是密钥。
+
+## Cloudflare 后端首次部署
+
+需要在 Cloudflare 账户中创建 D1 数据库：
+
 ```bash
-npx wrangler d1 create youhuyan-cloud-docs
-# 将返回的 database_id 填入 wrangler.toml
-npx wrangler d1 execute youhuyan-cloud-docs --remote --file=cloud-docs/schema.sql
-npx wrangler deploy
+npx wrangler d1 create youhuyan-smart-notes
 ```
 
-## APP 内发布文章到 GitHub
+将返回的数据库 ID 保存到 GitHub Actions Secret：
 
-编辑器里的「发布新文章」会把标题和正文直接提交到本仓库的 `articles/` 目录，访客仍然无需 GitHub 账号。GitHub 凭据只保存在 Cloudflare Worker，不会放进 APP 或网页源码。
+- `CLOUDFLARE_D1_DATABASE_ID`
 
-首次启用需要在 Cloudflare Worker 的 Settings → Variables and Secrets 中配置：
-- Secret：`GITHUB_TOKEN`，使用仅对本仓库有 Contents: Read and write 权限的 Fine-grained personal access token。
-- Variable：`PUBLISHER_EMAIL`，填写唯一作者登录邮箱。只有这个邮箱可以注册、登录和发布，其他邮箱无法创建账号。
-- Variable（可选）：`PUBLIC_SITE_URL`，填写公开文章网站首页地址；发布成功后 APP 会返回该网站的文章链接。未设置时返回 GitHub 文件链接。
+另需设置 GitHub Actions Secrets：
 
-修改 Worker 密钥后重新部署。不要把 GitHub Token 写入 `config.js`、前端代码或提交到仓库。
+- `CLOUDFLARE_API_TOKEN`：具备 Workers Scripts 编辑和 D1 编辑权限的 API Token。
+- `CLOUDFLARE_ACCOUNT_ID`：Cloudflare Account ID。
 
-## 安卓
-Android 工作流从 `cloud-docs/` 复制同一套网页，避免打包仓库根目录的旧版页面。原生 APK 需要配置部署后的 API 域名；网页在 Cloudflare 同域部署时 API 使用相对路径。
+随后向 `feature/smart-notes-v2` 推送后端代码，或在 Actions 中手动运行 “Deploy 尤湖沿智能笔记 cloud backend”。工作流会执行 `cloud-docs/schema.sql` 并部署 Worker。
 
-## 安全提醒
-- 不要把 Cloudflare API Token 或数据库凭据提交到 GitHub。
-- Worker 不开放文档列表给匿名用户；只有持有分享链接 token 的访客可以只读访问对应文档。
-- 上线前建议给注册、登录接口配置 Cloudflare Turnstile 或 Rate Limiting，减少撞库和滥用风险。
+部署完成后，打开 Worker Settings → Variables and Secrets，设置：
+
+- Secret `ADMIN_PHONE`：已确认的管理员手机号。
+- Secret `ADMIN_SETUP_TOKEN`：至少 32 位随机初始化令牌，只用于首次初始化。
+- Variable `PUBLIC_SITE_ORIGIN`：`https://huqingci1234.github.io`。
+
+然后把 Worker 的完整 `workers.dev` 地址填入 GitHub 仓库变量 `YHY_API_BASE`，重新运行 Pages 部署工作流。
+
+## 初始化管理员
+
+Worker 部署、D1 schema 应用和上述变量配置完成后，只能初始化一次管理员。向 `/api/admin/initialize` 发送 POST 请求，Header 使用 `x-admin-setup-token`，JSON body 只传入已确认的管理员密码。不要把密码或初始化令牌提交到仓库、网页代码或日志。
+
+健康检查：
+
+```text
+GET https://<Worker 地址>/api/health
+```
+
+应返回 `ok: true`。
+
+## Android 构建
+
+Android 工作流使用 Java 17 和 Gradle 8.9。默认加载 GitHub Pages 地址；如果将来 Pages 地址变化，可通过 GitHub Actions Secret `CLOUD_NOTES_URL` 覆盖。APK 当前为 Debug 构建；正式发布必须使用原有签名文件和安全保存的签名配置，不能生成新密钥替代。
+
+## 安全与数据边界
+
+- 不要将 Cloudflare API Token、管理员密码、初始化令牌或 Android 签名密钥提交到公开仓库。
+- 网页抓取只接受公网 HTTP/HTTPS 地址，并限制 HTML 类型与大小；部分站点可能因登录、反爬、地区限制或 JavaScript 渲染而无法完整提取。
+- 公开笔记可被任何访客读取；未公开笔记仅管理员可见，或通过持有固定分享链接的访客只读访问。
+- 目前尚未实现 R2 附件存储、自动备份、AI 服务和恢复演练，不能把当前版本当作最终正式版。
