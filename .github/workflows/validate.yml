@@ -5,6 +5,7 @@ on:
     branches: [feature/smart-notes-v2]
     paths:
       - "cloud-docs/**"
+      - "neon-function/**"
       - "android-app/**"
       - ".github/workflows/validate.yml"
       - "wrangler.toml"
@@ -25,6 +26,14 @@ jobs:
         run: node --check cloud-docs/app.js
       - name: Check Worker JavaScript module syntax
         run: node --input-type=module --check < cloud-docs/worker.js
+      - name: Check Neon Function JavaScript module syntax
+        run: node --check neon-function/index.mjs
+      - name: Smoke test deployed Neon website and API
+        run: |
+          base="https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws.neon.tech"
+          curl --retry 5 --retry-delay 3 --retry-all-errors -fsS "$base/api/health" | grep -q '"ok":true'
+          curl --retry 5 --retry-delay 3 --retry-all-errors -fsS "$base/" | grep -q "尤湖沿智能笔记"
+          curl --retry 5 --retry-delay 3 --retry-all-errors -fsS "$base/app.js" | grep -q "loadNotes"
       - name: Validate D1 schema with SQLite
         run: |
           python3 - <<'PY'
