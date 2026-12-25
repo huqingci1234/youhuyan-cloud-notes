@@ -34,6 +34,7 @@ jobs:
           curl --retry 5 --retry-delay 3 --retry-all-errors -fsS "$base/api/health" | grep -q '"ok":true'
           curl --retry 5 --retry-delay 3 --retry-all-errors -fsS "$base/" | grep -q "尤湖沿智能笔记"
           curl --retry 5 --retry-delay 3 --retry-all-errors -fsS "$base/app.js" | grep -q "loadNotes"
+          curl --retry 5 --retry-delay 3 --retry-all-errors -fsS "$base/api/public/notes" | grep -q '"notes":'
       - name: Validate D1 schema with SQLite
         run: |
           python3 - <<'PY'
