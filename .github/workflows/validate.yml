@@ -23,24 +23,25 @@ jobs:
         with:
           node-version: "20"
       - name: Check browser JavaScript
-        run: node --check cloud-docs/app.js
-      - name: Check Worker JavaScript module syntax
-        run: node --input-type=module --check < cloud-docs/worker.js
+        run: |
+          node --check cloud-docs/app.js
+          node --check neon-function/site/app.js
       - name: Check Neon Function JavaScript module syntax
         run: node --check neon-function/index.mjs
-      - name: Smoke test deployed Neon website and API
+      - name: Smoke test deployed resource website and API
         run: |
           base="https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws.neon.tech"
-          curl --retry 2 --retry-delay 2 -fsS "$base/api/health" -o /tmp/yhy-health.json
+          curl --retry 3 --retry-delay 2 -fsS "$base/api/health" -o /tmp/yhy-health.json
           grep -q '"ok":true' /tmp/yhy-health.json
-          curl --retry 2 --retry-delay 2 -fsS "$base/" -o /tmp/yhy-index.html
-          grep -q "尤湖沿智能笔记" /tmp/yhy-index.html
-          curl --retry 2 --retry-delay 2 -fsS "$base/app.js" -o /tmp/yhy-app.js
-          grep -q "loadNotes" /tmp/yhy-app.js
-          curl --retry 2 --retry-delay 2 -sS "$base/api/public/notes" -o /tmp/yhy-public.json
-          cat /tmp/yhy-public.json
+          curl --retry 3 --retry-delay 2 -fsS "$base/" -o /tmp/yhy-index.html
+          grep -q "尤湖沿资源发布中心" /tmp/yhy-index.html
+          curl --retry 3 --retry-delay 2 -fsS "$base/app.js" -o /tmp/yhy-app.js
+          grep -q "自动识别并整理" /tmp/yhy-index.html
+          grep -q "loadAdmin" /tmp/yhy-app.js
+          curl --retry 3 --retry-delay 2 -fsS "$base/api/public/notes" -o /tmp/yhy-public.json
           grep -q '"notes":' /tmp/yhy-public.json
-      - name: Validate D1 schema with SQLite
+          cat /tmp/yhy-health.json
+      - name: Validate legacy D1 schema with SQLite
         run: |
           python3 - <<'PY'
           import sqlite3
