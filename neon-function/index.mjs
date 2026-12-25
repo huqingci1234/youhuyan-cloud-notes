@@ -3,12 +3,8 @@ const enc=new TextEncoder(), json=(v,s=200)=>new Response(JSON.stringify(v),{sta
 const b64u=b=>Buffer.from(b).toString("base64url"), hex=b=>Buffer.from(b).toString("hex"), rand=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
 const sha=async s=>hex(await crypto.subtle.digest("SHA-256",enc.encode(s))), clean=(s,n=30000)=>String(s??"").replace(/\u0000/g,"").slice(0,n);
 const tagList=v=>[...new Set((Array.isArray(v)?v:String(v||"").split(/[,，、\n]/)).map(x=>clean(x,30).trim()).filter(Boolean))].slice(0,20);
-let keyPromise;
-async function jwt(){
- if(!keyPromise){const p=PEM.replace(/\\n/g,"\n").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"");keyPromise=crypto.subtle.importKey("pkcs8",Uint8Array.from(Buffer.from(p,"base64")),{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);}
- const now=Math.floor(Date.now()/1000),h=b64u(enc.encode(JSON.stringify({alg:"RS256",typ:"JWT",kid:"yhy-notes-2026"}))),p=b64u(enc.encode(JSON.stringify({sub:UID,role:"authenticated",aud:"youhuyan-smart-notes",iat:now,exp:now+300}))),input=h+"."+p;
- return input+"."+b64u(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",await keyPromise,enc.encode(input)));
-}
+const JWT=process.env.DATA_API_JWT||"";
+async function jwt(){if(!JWT)throw new Error("Data API JWT is not configured");return JWT;}
 async function db(path,method="GET",body,prefer=""){
  const headers={authorization:"Bearer "+await jwt(),accept:"application/json","accept-profile":"public","content-profile":"public"};
  if(body!==undefined)headers["content-type"]="application/json";if(prefer)headers.prefer=prefer;
