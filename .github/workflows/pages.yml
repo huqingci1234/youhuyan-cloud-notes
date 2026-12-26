@@ -1,4 +1,4 @@
-name: Deploy cloud notes website
+name: Deploy cloud notes and blog website
 
 on:
   push:
@@ -25,6 +25,25 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.14.4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: blog-site/pnpm-lock.yaml
+      - name: Build blog
+        working-directory: blog-site
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Add blog to Pages output
+        run: |
+          mkdir -p docs/blog
+          cp -a blog-site/dist/. docs/blog/
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
