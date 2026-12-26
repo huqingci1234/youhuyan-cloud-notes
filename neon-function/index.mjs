@@ -61,6 +61,7 @@ async function handle(req){
  if(p==="/api/register"&&m==="POST")return json({error:"本平台不开放普通用户注册。"},403);
  if(p==="/api/admin/initialize"&&m==="POST")return json({error:"管理员账号已完成安全初始化。"},409);
  if(p==="/api/login"&&m==="POST"){const b=await req.json().catch(()=>({}));if(String(b.phone||"").trim()!==PHONE||!UID)return json({error:"手机号或密码不正确。"},401);const r=await one("users?select=password_salt,password_hash&id=eq."+encodeURIComponent(UID)+"&limit=1");if(!r)return json({error:"管理员账号尚未初始化。"},503);if(await pwHash(String(b.password||""),r.password_salt)!==r.password_hash)return json({error:"手机号或密码不正确。"},401);return json(await session());}
+ if(p==="/api/public/stats"&&m==="GET"){const value=await db("rpc/increment_site_views","POST",{});const views=typeof value==="number"?value:Number(value?.increment_site_views??value?.[0]?.increment_site_views??0);return json({views});}
  if(p==="/api/public/notes"&&m==="GET"){const q=clean(u.searchParams.get("q"),100).toLowerCase();let rows=await db("notes?select=id,url,title,description,image_url,summary,tags_json,created_at,updated_at&is_public=eq.true&order=updated_at.desc&limit=100");if(q)rows=rows.filter(n=>[n.title,n.description,n.summary,n.url,JSON.stringify(n.tags_json)].join(" ").toLowerCase().includes(q));return json({notes:rows.map(note)});}
  const me=await user(req);
  if(p==="/api/me"&&m==="GET")return me?json({user:me}):json({error:"请先登录。"},401);
