@@ -5,6 +5,7 @@ on:
       - ".github/workflows/replace-with-davflare.yml"
 permissions:
   contents: write
+  workflows: write
 jobs:
   replace:
     runs-on: ubuntu-latest
