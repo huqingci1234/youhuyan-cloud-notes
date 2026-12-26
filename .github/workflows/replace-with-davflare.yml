@@ -1,0 +1,26 @@
+name: Replace repository with Davflare
+on:
+  push:
+    paths:
+      - ".github/workflows/replace-with-davflare.yml"
+permissions:
+  contents: write
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Clone Davflare main
+        run: git clone --depth 1 --branch main https://github.com/fanchenggang/Davflare.git /tmp/davflare
+      - name: Replace old project files
+        run: |
+          rsync -a --delete --exclude='.git' /tmp/davflare/ ./
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Replace cloud notes with Davflare cloud drive" || echo "No changes to commit"
+          git push origin HEAD:main
