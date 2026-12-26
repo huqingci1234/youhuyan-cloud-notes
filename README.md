@@ -1,33 +1,136 @@
-# 尤湖沿云笔记
+<div align = "center">
 
-尤湖沿科技与 ChatGPT 联合提供技术支持。
+# Twilight
 
-个人写作与公开阅读空间，使用 GitHub 仓库管理并发布文章。
+A CMS integrated static blog template built with Astro framework.
 
-## 现在可以使用
+[**🖥️ Live Demo**](https://twilight.spr-aachen.com)
+[**📝 Documentation**](https://docs.twilight.spr-aachen.com/en)
 
-- 访客打开网站即可阅读公开文章，无需注册或登录。
-- 网站不提供评论、留言或访客投稿功能。
-- 作者通过 GitHub 仓库的 `articles/` 文件夹新增、修改和删除文章。
-- 提交 Markdown 文件到 `main` 分支后，GitHub Actions 自动部署，网站读取并展示文章。
-- 每篇文章使用文件名作为固定地址标识；修改正文但不改文件名，文章链接保持不变。
-- 标题与正文没有人为设置的字数限制。
-- 本机草稿功能仍保留，旧草稿存储键为 `youhuyan-cloud-notes-local-v1`。
+[![Bilibili](https://img.shields.io/badge/Bilibili-Intro-blue?logo=Bilibili)](https://space.bilibili.com/359461611/lists/6641229)&nbsp;
+[![YouTube](https://img.shields.io/badge/YouTube-Intro-red?logo=YouTube)](https://youtube.com/playlist?list=PLzjq8Hx1SRV7yqZQiACcCJmKPeg5D8JKe&si=Bcz2o0PF8MFvx8ec)
 
-## 发布文章
+<table style="width: 100%; table-layout: fixed;">
+   <tr>
+      <td colspan="5"><img alt="Desktop" src="https://docs.twilight.spr-aachen.com/preview/desktop.jpg" style="max-width: 100%;"></td>
+   </tr>
+   <tr>
+      <td><img alt="Mobile_4" src="https://docs.twilight.spr-aachen.com/preview/mobile_4.jpg" style="max-width: 100%;"></td>
+      <td><img alt="Mobile_2" src="https://docs.twilight.spr-aachen.com/preview/mobile_2.jpg" style="max-width: 100%;"></td>
+      <td><img alt="Mobile_1" src="https://docs.twilight.spr-aachen.com/preview/mobile_1.jpg" style="max-width: 100%;"></td>
+      <td><img alt="Mobile_3" src="https://docs.twilight.spr-aachen.com/preview/mobile_3.jpg" style="max-width: 100%;"></td>
+      <td><img alt="Mobile_5" src="https://docs.twilight.spr-aachen.com/preview/mobile_5.jpg" style="max-width: 100%;"></td>
+   </tr>
+</table>
 
-打开网站“公开文章”区域，点击“发布新文章”，在 GitHub 的 `articles/` 文件夹中新建 `.md` 文件。详细格式见 [articles/README.md](articles/README.md)。
+</div>
 
-建议文件名直接使用文章标题，例如 `写给生活的一封信.md`。文件正文可以使用 Markdown。
+---
 
-## 注意
+<div align = "center">
 
-- `articles/` 文件夹中的文章都是公开内容，不要放私人日记、密码或其他不适合公开的信息。
-- GitHub 账号需要拥有本仓库写入权限才能发布文章；访客不需要 GitHub 账号。
-- 本机草稿仅保存在当前浏览器，不会自动同步或自动公开。请勿清理浏览器数据，直到你确认不再需要旧草稿。
-- GitHub 文件大小、浏览器性能和网络请求仍有实际技术上限。
-- 不要把 GitHub Personal Access Token 或其他私密密钥放进公开前端。
+English | [**中文**](docs/README_ZH.md)
 
-## 部署
+</div>
 
-向 `main` 分支提交后，`.github/workflows/pages.yml` 自动部署到 GitHub Pages。
+
+## ✨ Features
+
+### Content Management
+- **CMS Integration**: Headless CMS with OAuth for easy content management
+- **Pinned & Draft Posts**: Pin important posts or hide drafts in production
+- **Password-Protected Posts**: AES-encrypted articles with password access
+- **Automatic Navigation**: Auto-generated post navigation, archive, and TOC
+- **Data Visualization**: Visualized personal data like projects, skills, timeline
+
+### Content Pages
+- **Blog Posts**: Full-featured markdown blogging with tags and categories
+- **Projects & Skills Showcase**: Visual galleries for your portfolio
+- **Timeline**: Biography page with education, work, achievements, and skills
+- **Diary**: Short-form microblog-style posts with timestamps
+- **Albums**: Image gallery with Fancybox lightbox integration
+- **Friends Links**: Friend link exchange with icons and descriptions
+- **RSS & Atom Feeds**: Dedicated info pages with auto-generated XML feeds
+
+### Markdown Enhancements
+- **GitHub Repository Cards**: Embed live repo cards via `::github{repo="..."}`
+- **Music Cards**: Inline audio player with lyrics via `::music{...}`
+- **Admonitions / Callouts**: Note, tip, warning, and caution styled blocks
+- **Code Block Enhancements**: Copy button, collapse, line numbers, language badges
+- **Mermaid Diagrams**: Render ` ```mermaid ` code blocks as diagrams
+- **KaTeX Math Rendering**: LaTeX math expressions with `$...$` and `$$...$$`
+
+### UI Components
+- **Loading Overlay**: Configurable splash screen with spinner animation
+- **Sidebar Widget System**: Configurable profile, announcement, TOC, categories, tags, directory, statistics etc.
+- **Analytics Support**: Umami analytics integration for visitor insights
+- **Comment System**: Waline and Twikoo comment systems integration
+- **Music Player**: Background music with meting API or local playlist support
+- **PIO Widget**: Interactive Live2D character with customizable dialog
+
+### Visual Effects
+- **Smooth Transition Animations**: Polished page component transition animations
+- **Customizable Theme Colors**: Real-time customizable color schemes
+- **Dynamic Wallpaper System**: Carousel support with multiple display modes
+- **Immersive Particle Effects**: Highly customizable animated particles
+- **Custom Fonts**: Configurable web fonts via CSS links or local files
+
+### Compatibility
+- **Modern & Responsive Design**: Fully optimized for desktop and mobile devices
+- **Multilingual Capability**: 3 UI languages (en/zh/ja) & 12+ page translation languages
+- **Multiple Deployment Adapters**: Support Cloudflare, Netlify, Vercel, EdgeOne and other static hosting platforms
+- **Docker Support**: Ready-to-use Docker and docker-compose setup
+
+
+## 💻 Configuration
+
+### 0. Fork the repository
+   Click the `Fork` button in the top-right corner to fork the repository to your GitHub account
+
+### 1. Clone the repository
+   Click `Code` -> `Open with GitHub Desktop`, or run `git clone <repository-url>` (Git required)
+
+### 2. Install dependencies
+   Run the following commands in the project directory:
+   ```bash
+   # Install pnpm if not already installed
+   npm install -g pnpm
+   # Install project dependencies
+   pnpm install
+   ```
+
+### 3. Configure your blog
+   - [Customize blog settings](https://docs.twilight.spr-aachen.com/en/config/core) inside `twilight.config.yaml`
+   - [Manage site content](https://docs.twilight.spr-aachen.com/en/config/content) inside `src/content`
+
+### 4. Start the development server:
+   Run the following command in the project directory:
+   ```bash
+   pnpm dev
+   ```
+
+
+## 🚀 Deployment
+
+Deploy your blog to any static hosting platform
+
+
+## ⚡ Commands
+
+| Command                     | Action                        |
+|:----------------------------|:------------------------------|
+| ~~`pnpm lint`~~             | ~~Check and fix code issues~~ |
+| ~~`pnpm format`~~           | ~~Format code with Biome~~    |
+| `pnpm check`                | Run Astro error checking      |
+| `pnpm dev`                  | Start local dev server        |
+| `pnpm build`                | Build site to `./dist/`       |
+| `pnpm preview`              | Preview build locally         |
+| `pnpm astro ...`            | Run Astro CLI commands        |
+| `pnpm new-post <filename>`  | Create a new blog post        |
+
+
+## 🙏 Acknowledgements
+
+- Prototype   - [Fuwari](https://github.com/saicaca/fuwari)
+- Inspiration - [Yukina](https://github.com/WhitePaper233/yukina) & [Mizuki](https://github.com/matsuzaka-yuki/Mizuki)
+- Translation - [translate](https://gitee.com/mail_osc/translate)
