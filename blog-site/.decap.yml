@@ -13,8 +13,8 @@ locale: en
 
 
 # 媒体目录配置
-media_folder: "public/assets/images" # 媒体文件存储路径
-public_folder: "/assets/images" # 公共访问路径
+media_folder: "blog-site/public/assets/images" # 媒体文件存储路径
+public_folder: "/blog/assets/images" # 公共访问路径
 
 
 # 内容管理配置
@@ -26,7 +26,7 @@ collections:
         # 后台显示标签
         label: "Posts"
         # 内容存储目录
-        folder: "src/content/posts"
+        folder: "blog-site/src/content/posts"
         # 目录嵌套配置
         meta:
             # 路径配置
@@ -87,7 +87,7 @@ collections:
         # 后台显示标签
         label: "Diary"
         # 内容存储目录
-        folder: "src/content/diary"
+        folder: "blog-site/src/content/diary"
         # 条目路径配置
         path: "{{slug}}/{{slug}}" # {文件夹}/{文件名}
         # 允许创建新条目
@@ -121,7 +121,7 @@ collections:
         # 后台显示标签
         label: "Albums"
         # 内容存储目录
-        folder: "src/content/albums"
+        folder: "blog-site/src/content/albums"
         # 条目路径配置
         path: "{{slug}}/{{slug}}" # {文件夹}/{文件名}
         # 允许创建新条目
@@ -178,7 +178,7 @@ collections:
         # 后台显示标签
         label: "Projects"
         # 内容存储目录
-        folder: "src/content/projects"
+        folder: "blog-site/src/content/projects"
         # 条目路径配置
         path: "{{slug}}/{{slug}}" # {文件夹}/{文件名}
         # 允许创建新条目
@@ -223,7 +223,7 @@ collections:
         # 后台显示标签
         label: "Skills"
         # 内容存储目录
-        folder: "src/content/skills"
+        folder: "blog-site/src/content/skills"
         # 允许创建新条目
         create: true
         # 文件命名规则
@@ -264,7 +264,7 @@ collections:
         # 后台显示标签
         label: "Timeline"
         # 内容存储目录
-        folder: "src/content/timeline"
+        folder: "blog-site/src/content/timeline"
         # 允许创建新条目
         create: true
         # 文件命名规则
@@ -316,7 +316,7 @@ collections:
         # 后台显示标签
         label: "Friends"
         # 内容存储目录
-        folder: "src/content/friends"
+        folder: "blog-site/src/content/friends"
         # 允许创建新条目
         create: true
         # 文件命名规则
@@ -346,7 +346,7 @@ collections:
             - # friends.md
                 name: "friends"
                 label: "Friends"
-                file: "src/content/friends.md"
+                file: "blog-site/src/content/friends.md"
                 fields:
                     #- # 名称
                     #    { name: "title", label: "Title", widget: "string", required: false }
@@ -365,7 +365,7 @@ collections:
             - # about.md
                 name: "about"
                 label: "About"
-                file: "src/content/about.md"
+                file: "blog-site/src/content/about.md"
                 fields:
                     #- # 名称
                     #    { name: "title", label: "Title", widget: "string", required: false }
