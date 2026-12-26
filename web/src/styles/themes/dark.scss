@@ -1,0 +1,54 @@
+$theme-dark: (
+  // Page and surface hierarchy.
+  color-bg-canvas: #16181d,
+  color-bg-surface: #1d2026,
+  color-bg-elevated: #252931,
+  color-bg-code-editor: var(--color-bg-elevated),
+  color-bg-glass: rgba(37, 41, 49, 0.58),
+  // Interaction backgrounds are overlays so custom page backgrounds remain visible.
+  color-bg-hover: rgba(255, 255, 255, 0.08),
+  color-bg-focus: rgba(88, 166, 255, 0.18),
+  color-bg-selected: rgba(31, 111, 235, 0.28),
+  color-bg-attention: rgba(227, 179, 65, 0.22),
+  color-bg-invalid: rgba(218, 54, 51, 0.22),
+  color-bg-table-header: rgba(255, 255, 255, 0.04),
+
+  // Content and separators.
+  color-text: #f0f3f6,
+  color-text-muted: #a8b3c2,
+  color-text-disabled: #8c959f,
+  color-border: rgba(255, 255, 255, 0.16),
+  color-field-bg: rgba(37, 41, 49, 0.48),
+  color-field-bg-disabled: rgba(48, 54, 61, 0.64),
+  color-field-border: rgba(255, 255, 255, 0.28),
+  color-glass-border: rgba(255, 255, 255, 0.22),
+
+  // Interactive and status colors. Filled controls deliberately use darker
+  // variants so their foreground contrast remains stable in the dark theme.
+  color-accent: #6cb6ff,
+  color-accent-strong: #1f6feb,
+  color-on-accent: #ffffff,
+  color-info-strong: #475569,
+  color-on-info: #ffffff,
+  color-success: #56d364,
+  color-success-strong: #238636,
+  color-on-success: #ffffff,
+  color-warning: #e3b341,
+  color-warning-strong: #9e6a03,
+  color-on-warning: #ffffff,
+  color-danger: #ff7b72,
+  color-danger-strong: #da3633,
+  color-on-danger: #ffffff,
+
+  // Overlays, progress, focus, and depth.
+  color-overlay: rgba(0, 0, 0, 0.68),
+  color-loading-overlay: rgba(13, 17, 23, 0.64),
+  color-focus-ring: #58a6ff,
+  color-progress-track: #1f3a5f,
+  color-progress-track-paused: #30363d,
+  color-progress-value: #58a6ff,
+  backdrop-filter-field: blur(14px) saturate(135%),
+  backdrop-filter-glass: blur(32px) saturate(155%),
+  shadow-control: 0 1px 4px rgba(0, 0, 0, 0.45),
+  shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.62),
+);

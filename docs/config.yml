@@ -1,0 +1,253 @@
+# The application will listen at this address
+listen: :8089
+
+# Log level: debug, info, warn, or error
+logging:
+  level: info
+
+# Trusted proxy IPs or CIDRs.
+# When set, Gin will only trust X-Forwarded-For headers from these sources
+# to determine the client IP. This is important for IP-based rate limiting
+# and logging to work correctly.
+# When empty or not set (default), proxy headers are NOT trusted and
+# ClientIP() returns the direct remote address (most secure default).
+# If go-drive is running behind a reverse proxy (e.g. Nginx), you MUST
+# configure this to include the proxy's IP/CIDR, otherwise the real
+# client IP will not be recognized.
+#trusted-proxies:
+#  - 127.0.0.1
+#  - 10.0.0.0/8
+#  - 172.16.0.0/12
+#  - 192.168.0.0/16
+
+db:
+  # database type: currently supports sqlite, mysql
+  type: sqlite
+  # database name
+  # for sqlite: the filename
+  # for mysql: the database name
+  name: data.db
+  # database host, for mysql only
+  #host: 127.0.0.1
+  # database port, for mysql only
+  #port: 3306
+  # database username, for mysql only
+  #user: user
+  # database password, for mysql only
+  #password: password
+  # some special parameters, see https://gorm.io/docs/connecting_to_the_database.html
+  #config:
+  #  loc: UTC
+
+# Data dir. All application data will be stored in this dir
+# There may be these files here:
+# - lang: i18n language dir
+# - local: The files of type 'Local Drive' will be placed here
+# - script-drives: Drives implemented using JavaScript
+# - drive-uploaders: The web upload adapters
+# - sessions: The user sessions
+# - temp: Temp dir
+# - thumbnails: Thumbnail cache dir
+# - data.db: SQLite database file
+# - encryption.key: key that seals drive secrets stored in the database.
+#   GO_DRIVE_ENCRYPTION_KEY overrides this file. When both are set they must match.
+#   Back this file up with the database. Losing it makes stored secrets unreadable.
+data-dir: ./data
+
+# Temp dir. Default is data-dir/temp
+temp-dir: ""
+
+# DriveFS source cache shared by WebDAV and archive preview.
+vfs:
+  # Maximum number of cached source files. Default is 1000.
+  cache-items: 1000
+  # Maximum total bytes kept in that cache. Default is 4g.
+  cache-size: 4g
+  # Maximum time to reuse a cached source, measured from its creation. Default is 5m.
+  # Existing readers can finish after expiry; a new reader starts with a fresh cache entry.
+  cache-ttl: 5m
+
+# Concurrent running tasks, such as copy, move, and delete.
+# The same number of tasks may wait. Further submissions are rejected.
+max-concurrent-task: 100
+
+# Disable 'Local Drive' file path limitation.
+# Set to false if you want 'Local Drive' path is always relative to DATA-DIR/local
+# Set to true if you want 'Local Drive' path is absolute
+# WARNING: The user who has admin permission can view all files in your system if you set this true
+free-fs: false
+
+thumbnail:
+  # Thumbnails cache validity period
+  ttl: 720h
+  # Concurrent task for generating thumbnails, defaults to (number of CPU / 2)
+  #concurrent: 4
+
+  # Thumbnail generator. Available types are image, text, shell
+  # file-types are supported file extensions
+  handlers:
+    # image: embed generator for image files(jpg, png, gif)
+    # Notice: this have bad performance
+    - type: image
+      file-types: jpg,jpeg,png,gif,webp
+      #config:
+      #  # max supported file size
+      #  max-size: 33554432 # 32MB
+      #  # max supported image pixels (width * height)
+      #  max-pixels: 36000000 # 6000*6000
+      #  # thumbnail width(px)
+      #  size: 220
+      #  # thumbnail image quality(1-100), higher is better
+      #  quality: 50
+
+    # vips: low-memory image thumbnail generator using an external libvips command.
+    # Requires the `vips` command (Alpine: vips-tools) and /bin/sh.
+    # This handler replaces the embedded image handler for the same file types when enabled.
+    # The official Docker image installs libvips and enables the block below automatically.
+    # docker-handlers:begin
+    #- type: shell
+    #  file-types: jpg,jpeg,png,gif,webp,tif,tiff,svg,heic,heif,avif
+    #  config:
+    #    shell: |
+    #      work_dir=$(mktemp -d)
+    #      trap 'rm -rf "$work_dir"' EXIT
+    #      vips thumbnail /dev/stdin "$work_dir/thumbnail.webp[Q=50,strip]" 220 --height 220 --size down
+    #      cat "$work_dir/thumbnail.webp"
+    #    mime-type: image/webp
+    #    write-content: true
+    #    max-size: -1
+    #    timeout: 10m
+    # docker-handlers:end
+
+    # text: embed generator for text files
+    # Generating a svg file by reading some content
+    - type: text
+      file-types: txt,md,xml,html,css,scss,js,json,jsx,properties,yml,yaml,ini,c,h,cpp,go,java,kt,gradle,ps1
+      #config:
+      #  font-size: 12
+      #  # thumbnail width(px)
+      #  size: 220
+      #  # maximum read bytes
+      #  max-read: 8192
+      #  # thumbnail image padding
+      #  padding: 10
+
+    # shell: generating thumbnail by executing external command, see docs/thumbnail-shell-example.sh
+    # The file content(if the entry is readable and write-content is true) will be written to stdin.
+    # And the thumbnail should be written to stdout.
+    # The generating failed if the command exit with non-zero code.
+    # There are some environment variables will be supplied:
+    #
+    # GO_DRIVE_ENTRY_TYPE: file|dir
+    # GO_DRIVE_ENTRY_REAL_PATH: the entry real path(no chroot, no mount)
+    # GO_DRIVE_ENTRY_PATH: the entry path
+    # GO_DRIVE_ENTRY_NAME: the entry name
+    # GO_DRIVE_ENTRY_SIZE: the entry file size
+    # GO_DRIVE_ENTRY_MOD_TIME: timestamp, modTime of this entry
+    # GO_DRIVE_ENTRY_URL: URL of the file content or folder children
+    # (e.g. /download?path=a/a.txt or /list?path=a)
+    # media: generate thumbnails for video and audio files via ffmpeg.
+    # For video it grabs the first frame; for audio it grabs the embedded cover
+    # (poster/album art), which ffmpeg exposes as a video stream, so `-frames:v 1`
+    # works for both. `-an` drops the audio stream (irrelevant for thumbnails).
+    # Files with no usable picture simply produce no thumbnail (non-zero exit).
+    # Only audio formats whose cover is stored at the head of the file are listed,
+    # because the content is piped through a non-seekable stdin. Containers that
+    # keep their cover/metadata at the tail (m4a/mp4, ape, wma) are omitted.
+    # The official Docker image installs ffmpeg and enables the block below automatically.
+    # docker-handlers:begin
+    #- type: shell
+    #  file-types: mp4,avi,mkv,mov,webm,flv,m4v,mpg,mpeg,3gp,mp3,flac,ogg,opus
+    #  config:
+    #    # Shell command or multiline script. Executed by /bin/sh on Unix and cmd.exe on Windows.
+    #    shell: ffmpeg -hide_banner -loglevel error -i - -an -frames:v 1 -vf scale=220:-1 -c:v libwebp -f webp -
+    #    # the output file mime-type
+    #    mime-type: image/webp
+    #    # whether writing file content to stdin
+    #    write-content: true
+    #    # max supported file size, if <= 0, no limitation
+    #    max-size: -1
+    #    # the timeout to generating, if <= 0, no limitation
+    #    timeout: 10m
+    # docker-handlers:end
+
+# Archive preview supports zip, 7z, and rar files.
+archive:
+  # Concurrent archive preview tasks, and separately concurrent zip packing
+  # tasks. Defaults to 4.
+  #concurrent: 4
+  # Maximum compressed archive size that may be inspected.
+  max-size: 2g
+  # Maximum uncompressed member size that may be streamed.
+  max-member-size: 512m
+  # Maximum number of entries indexed from one archive.
+  max-entries: 100000
+  # Validity period of the persisted archive member index.
+  index-ttl: 24h
+  # Maximum total decompressed archive content bytes kept in the artifact cache.
+  content-cache-size: 4g
+  # Validity period of cached decompressed archive content artifacts.
+  content-cache-ttl: 24h
+  # How long a generated zip download can be fetched after it is published.
+  # The same zip may be served again during this period. An open download is
+  # kept past it until the reader finishes.
+  pack-ttl: 1m
+
+auth:
+  # User session validity
+  validity: 2h
+  # Auto refresh the token when the user is active
+  auto-refresh: true
+
+  # Additional auth providers. Local password auth is always enabled.
+  # On login the local user table is consulted first (usernames are matched
+  # case-sensitively): existing external users authenticate against their
+  # provider first and fall back to local auth on failure, while unknown users
+  # fall through to the providers below (which may just-in-time create the user).
+  #providers:
+  #  - type: ldap
+  #    config:
+  #      url: ldap://ldap.example.com:389
+  #      start-tls: "false"
+  #      skip-tls-verify: false
+  #      bind-dn: cn=readonly,dc=example,dc=com
+  #      bind-password: secret
+  #      base-dn: ou=users,dc=example,dc=com
+  #      # %s is replaced with the (escaped) login username
+  #      user-filter: "(uid=%s)"
+  #      username-attr: uid
+  #      group-base-dn: ou=groups,dc=example,dc=com
+  #      # Group membership filter. Two placeholders are supported so it works
+  #      # across directory styles:
+  #      #   %s -> the user's username/uid attribute value (posixGroup memberUid)
+  #      #   %d -> the user's full DN (groupOfNames/AD member)
+  #      # posixGroup:    "(memberUid=%s)"
+  #      # groupOfNames:  "(member=%d)"
+  #      group-filter: "(memberUid=%s)"
+  #      group-name-attr: cn
+  #      # Maps a go-drive group (key) to one or more upstream LDAP groups
+  #      # (comma-separated value). Several upstream groups may map to the same
+  #      # go-drive group; unmapped upstream groups are ignored.
+  #      group-mapping:
+  #        admin: ldap-admins
+  #        user: ldap-users,ldap-staff
+
+# WebDAV access configuration
+#web-dav:
+#  enabled: true
+#  prefix: /dav
+# allow anonymous access?
+#  allow-anonymous: false
+
+# Search configuration
+search:
+  enabled: false
+  # searcher type: sqlite
+  type: sqlite
+
+# API path. If go-drive is running behind reverse proxy(eg. Nginx) and it's in subpath,
+# then you need to specify the API path
+api-path: ""
+
+# Static files will be served here
+web-path: ""

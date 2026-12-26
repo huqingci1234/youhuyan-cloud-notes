@@ -1,0 +1,25 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+  settings:
+    govet:
+      disable:
+        # Go 1.26 flags reflect.Ptr comparisons as "should be inlined".
+        - inline
+    staticcheck:
+      checks:
+        - all
+        - "-ST1000"
+  exclusions:
+    paths:
+      # Forked encoding/xml from the Go standard library.
+      - server/webdav/internal/xml
+      # Modified copy of github.com/t3rm1n4l/go-mega.
+      - drive/mega/internal/gomega
+      - web/node_modules

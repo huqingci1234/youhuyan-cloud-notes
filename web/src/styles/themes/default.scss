@@ -1,0 +1,54 @@
+$theme-default: (
+  // Page and surface hierarchy.
+  color-bg-canvas: #f4f6f8,
+  color-bg-surface: #ffffff,
+  color-bg-elevated: #ffffff,
+  color-bg-code-editor: var(--color-bg-elevated),
+  color-bg-glass: rgba(255, 255, 255, 0.62),
+  // Interaction backgrounds are overlays so custom page backgrounds remain visible.
+  color-bg-hover: rgba(31, 35, 40, 0.08),
+  color-bg-focus: rgba(9, 105, 218, 0.1),
+  color-bg-selected: rgba(9, 105, 218, 0.16),
+  color-bg-attention: rgba(154, 103, 0, 0.18),
+  color-bg-invalid: rgba(207, 34, 46, 0.1),
+  color-bg-table-header: rgba(31, 35, 40, 0.04),
+
+  // Content and separators.
+  color-text: #1f2328,
+  color-text-muted: #59636e,
+  color-text-disabled: #6e7781,
+  color-border: rgba(31, 35, 40, 0.16),
+  color-field-bg: rgba(255, 255, 255, 0.46),
+  color-field-bg-disabled: rgba(240, 242, 245, 0.62),
+  color-field-border: rgba(31, 35, 40, 0.28),
+  color-glass-border: rgba(255, 255, 255, 0.72),
+
+  // Interactive and status colors. The "strong" variants are intended for
+  // filled controls; the base variants work as text/icon colors.
+  color-accent: #0969da,
+  color-accent-strong: #0969da,
+  color-on-accent: #ffffff,
+  color-info-strong: #475569,
+  color-on-info: #ffffff,
+  color-success: #1a7f37,
+  color-success-strong: #1a7f37,
+  color-on-success: #ffffff,
+  color-warning: #9a6700,
+  color-warning-strong: #9a6700,
+  color-on-warning: #ffffff,
+  color-danger: #cf222e,
+  color-danger-strong: #cf222e,
+  color-on-danger: #ffffff,
+
+  // Overlays, progress, focus, and depth.
+  color-overlay: rgba(31, 35, 40, 0.48),
+  color-loading-overlay: rgba(244, 246, 248, 0.58),
+  color-focus-ring: #0969da,
+  color-progress-track: #dbeafe,
+  color-progress-track-paused: #e9eef5,
+  color-progress-value: #218bff,
+  backdrop-filter-field: blur(14px) saturate(150%),
+  backdrop-filter-glass: blur(32px) saturate(180%),
+  shadow-control: 0 1px 4px rgba(31, 35, 40, 0.18),
+  shadow-elevated: 0 12px 32px rgba(31, 35, 40, 0.22),
+);

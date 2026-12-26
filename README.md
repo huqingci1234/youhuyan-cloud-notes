@@ -1,121 +1,207 @@
-# Davflare
+<div align="center">
 
-**English** · [中文](README.zh-CN.md)　|　[Deploy](docs/deploy.md) · [Guides](https://davflare.com/guides/) · [Download the browser extension](https://github.com/fanchenggang/Davflare/releases/latest) · [❤️ Sponsor the author](https://davflare.com/sponsor/?lang=en)
+# <img src="web/public/favicon.png" alt="go-drive logo" height="32" valign="middle"> go-drive
 
-**Manage files, bookmarks and knowledge in your own cloud.** Search files and links together with `Ctrl / ⌘ + K`. Sync notes over WebDAV and publish a selection as a knowledge base or photo album. Run Davflare on Cloudflare Workers and R2 or use Docker with S3-compatible storage.
+**A cross-platform, self-hosted file management server with a modern web UI.**
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/fanchenggang/Davflare)
+Manage local files and a wide range of cloud storage providers from a single, unified interface.
 
-[**Website**](https://davflare.com/) · [**Try the demo**](https://davflare.com/demo/) · [**Pages wizard**](docs/self-host.md#cloudflare-pages) · [**Docker**](docs/self-host.md#docker) · [**Obsidian & AI**](docs/workflows.md) · [**Adapters**](adapters/README.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Go Report Card](https://img.shields.io/badge/Go-1.26-00ADD8?logo=go&logoColor=white)](go.mod)
+[![Vue](https://img.shields.io/badge/Vue-3-42b883?logo=vue.js&logoColor=white)](web)
+[![Docker](https://img.shields.io/badge/Docker-devld%2Fgo--drive-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/devld/go-drive)
+[![Docker Pulls](https://img.shields.io/docker/pulls/devld/go-drive?logo=docker&logoColor=white)](https://hub.docker.com/r/devld/go-drive)
+[![GitHub Release](https://img.shields.io/github/v/release/devld/go-drive)](https://github.com/devld/go-drive/releases)
 
-Try it without an account · [Find R2 resources](https://davflare.com/demo/?view=files) · [Review a bookmark merge](https://davflare.com/demo/?view=bookmarks) · [View a shared album](https://davflare.com/demo/?view=share)
+[Live Demo](https://demo.go-drive.top) · [Documentation](https://go-drive.top) · [Releases](https://github.com/devld/go-drive/releases)
 
-![Workspace with recent files, pinned folders, bookmarks and published sites](docs/screenshots/workspace-en.png)
+English | [简体中文](README.zh-CN.md)
 
-Choose Workspace, Files or Bookmarks as your start page on this device. Direct folder links still open the requested folder.
+</div>
 
-If Davflare helps you find files or organize your library, give it a **Star** on GitHub. [Sponsors](https://davflare.com/sponsor/?lang=en) can use a commemorative badge and Dusk colors, opt into the wall and vote by email. All features stay free.
+---
 
-<details><summary>Watch a file workflow</summary>
+## Table of Contents
 
-![Davflare sandbox, from upload and sharing to restoring a file](docs/screenshots/demo.gif)
+- [Overview](#overview)
+- [Features](#features)
+- [Supported Drives](#supported-drives)
+- [Quick Start](#quick-start)
+  - [Docker](#docker)
+  - [Docker Compose](#docker-compose)
+  - [Prebuilt Binary](#prebuilt-binary)
+- [Configuration](#configuration)
+- [Building from Source](#building-from-source)
+- [Contributing](#contributing)
+- [License](#license)
 
-</details>
+## Overview
 
-| Start with | Account needed | Storage |
-| --- | --- | --- |
-| Interactive demo | None | Temporary browser memory |
-| Independent WebDAV | Your WebDAV account | Your server |
-| Cloudflare Workers / Pages | Cloudflare with R2 enabled | R2 |
-| Docker | S3 provider with a dedicated bucket | S3-compatible storage |
+**go-drive** is a lightweight file-management server written in Go with a Vue/TypeScript frontend. It lets you browse, upload, organize, and share files across many different storage backends — local disks, FTP/SFTP, WebDAV, S3-compatible object storage, OneDrive, Google Drive, MEGA, and more — all through one clean web interface.
 
-<details><summary>Drive screenshot</summary>
+The whole application ships as a single self-contained binary (the web UI and i18n assets are embedded), making it trivial to deploy on a server, NAS, or inside a container.
 
-![Davflare drive showing folders, file thumbnails and drive-wide search](docs/screenshots/drive-home.png)
+> Default credentials: user `admin`, password `123456`. **Change the password immediately after the first login.**
 
-</details>
+## Features
 
-## Drive
+- **File management** — browse, copy, move, rename, and delete with drag-and-drop and paste-to-upload support.
+- **Uploads & downloads** — chunked uploads for large files and zip packaging for batch downloads.
+- **Access control** — isolate users, groups, and anonymous visitors with virtual root paths and fine-grained per-path read/write permissions.
+- **LDAP authentication** — connect to LDAP/LDAPS with just-in-time user creation and automatic group synchronization.
+- **Path mounting** — mount any drive or subpath into a unified virtual tree.
+- **File preview** — image gallery powered by [PhotoSwipe](https://github.com/dimsemenov/PhotoSwipe), built-in audio/video players and PDF viewer, plus configurable external previewers.
+- **Archive preview** — browse ZIP, 7z, and RAR files in the browser; download individual entries or pack a selection as a zip.
+- **Editors** — text editing with [CodeMirror](https://github.com/codemirror/) and full code editing with [Monaco Editor](https://github.com/microsoft/monaco-editor).
+- **Thumbnails** — generate thumbnails for images, text, video, and audio (pluggable handlers, optional `libvips`/`ffmpeg`).
+- **Filename search** — optional indexed filename search across mounted drives.
+- **WebDAV access** — expose your drives over the WebDAV protocol.
+- **Automated jobs** — run copy, move, delete, flow, and JavaScript actions on cron schedules or file events, with execution history and logs.
+- **File buckets** — publish token-protected upload and public-read endpoints with path templates, type/size limits, caching, and hotlink protection.
+- **Extensible drives** — add new storage backends with JavaScript, no recompilation required.
+- **Admin console** — manage drives, users, groups, permissions, and jobs from the browser.
 
-- **Manage files** — Drag in files and folders, upload large files in chunks, search by filename and filter by type, size or date. Preview images, audio, video, PDFs and text in the browser.
-- **Share and collect** — Set expiry dates, access codes and download limits on share links. Recipients can browse nested folders or download a ZIP. Create a collection link to receive files from others.
-- **Sync devices** — Mount the drive over [WebDAV](docs/webdav.md), sync an Obsidian vault with Remotely Save or [mount external storage read-only](docs/mounts-guide.md) to browse multiple sources in one place.
-- **Back up and restore** — Recover deleted files from trash. Bind a separate `HISTORY` bucket to restore earlier versions of overwritten files. [Version history and scheduled backups](docs/workspace.md)
-- **Host images and sites** — Paste a screenshot to get a Markdown image link. Publish a folder as a static site, photo album, download page or podcast feed. Configure `SITES_HOST` for public access. [Setup guide](docs/sites.md)
+## Supported Drives
 
-## Bookmark library and browser extension
-
-Press `Alt+Shift+S` to save the current page or `Alt+Shift+F` to search bookmarks. Save links from the context menu, clip selected text or mark pages for later reading. Open the same library from your drive on desktop or mobile.
-
-The drive and extension share four views, search, folders, tags, bulk actions, duplicate cleanup, trash and file import/export. Connect the extension to the same drive, account and bookmark directory (default `bookmarks`). Refresh the other client to see your changes. View preferences stay in the current browser. Reading and writing browser favorites, managing tabs and capturing new snapshots require extension permissions. You can view and download existing snapshots in the drive.
-
-<p>
-  <img src="docs/screenshots/bookmark-library.png" width="72%" alt="Bookmark library with folders, tags and saved pages">
-  <img src="docs/screenshots/bookmark-extension.png" width="26%" alt="Browser extension for editing the folder, tags and notes on a bookmark">
-</p>
-
-- **Organize and search** — Use folders for projects and tags across folders. Search titles, URLs, tags and notes. Move bookmarks and edit tags in bulk with the extension or CLI.
-- **Merge and recover** — Saving or importing the same page merges tags and notes. Library-wide deduplication keeps the oldest entry and moves other copies to trash. Permanent deletion requires confirmation. Matching ignores common tracking parameters and preserves URL fragments.
-- **Import and export** — Import browser bookmarks in HTML, Davflare JSON or a HamHome backup. Export HTML for another browser or JSON to keep tags, notes and trashed items. [Migration guide](docs/bookmarks-portability.md)
-
-<details>
-<summary>Install the browser extension</summary>
-
-1. Download and extract `davflare-extension.zip` from [GitHub Releases](https://github.com/fanchenggang/Davflare/releases/latest). Choose `davflare-bookmark-newtab.zip` instead if you want new tabs to open your bookmark library.
-2. Open `chrome://extensions` in Chrome, enable **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`.
-3. Enter your Davflare instance URL or a standalone WebDAV root and your WebDAV credentials. Choose the same bookmark folder in the web app and the extension. Both default to `bookmarks`. Starting with 2.3.0, you can also select Local trial to keep bookmarks in this browser without a server.
-
-The [extension guide](extension/README.md) also covers offline saves, library health checks and tab groups.
-
-</details>
-
-## AI use cases
-
-### Manage files and bookmarks with an assistant
-
-Enable API Key and MCP in Settings, create a key and connect your assistant to `/mcp` on your instance. Try these requests once connected.
-
-| Task | Example request |
+| Drive | Notes |
 | --- | --- |
-| Organize files | Find PDFs with “invoice” in the filename. Show their paths and sizes, then wait for my approval before moving them to Finance/Invoices. |
-| Share a project | Create a link to the Deliverables folder that expires in 24 hours and requires an access code. |
-| Publish a site | Publish the `docs-site` folder on my drive as a static site and give me its URL. |
-| Write Markdown | Upload this screenshot to the image host and return a Markdown image link. |
-| Sort bookmarks | Group unfiled bookmarks by project and environment. Show me the proposed production, test and integration folders before moving and tagging anything. |
+| Local | Files on the host filesystem |
+| FTP | FTP server |
+| SFTP | SSH file transfer |
+| WebDAV | Any WebDAV-compatible server |
+| S3 | Amazon S3 and S3-compatible object storage |
+| OneDrive | Microsoft OneDrive |
+| Google Drive | Google Drive |
+| MEGA | Client-side encrypted cloud storage |
+| Dropbox | Implemented as a scripted (JavaScript) drive |
+| Qiniu | Qiniu Cloud, implemented as a scripted (JavaScript) drive |
 
-[Connect Claude, Cursor or another assistant](docs/agents.md) · [Install the Davflare agent skill](skills/davflare/) · [Sync skills, rules and MCP configurations](docs/agents.md#remote-tree)
+See the [documentation](https://go-drive.top) for per-drive setup details.
 
-### Find and organize pages in the extension
+## Quick Start
 
-- **Semantic search** — When you forget an article’s title, try a query like “How do I sync notes between two computers?”
-- **Folder suggestions** — Select bookmarks, review the model’s suggested folders and apply only the suggestions you approve.
-- **Local summaries** — If your browser has a local summarization model available, generate a page summary and save it as a bookmark note.
+### Docker
 
-The extension’s AI features are opt-in. Semantic search and folder suggestions require an OpenAI-compatible service. After confirmation, the extension sends bookmark titles and tags to that service. Semantic search also sends the query. [Model setup and data handling](extension/README.md)
-
-## Quick start
-
-1. Enable R2, click **Deploy to Cloudflare** above and connect GitHub.
-2. Confirm the private R2 bucket bound as `BUCKET`. Set `WEBDAV_USERNAME` and a strong, unique `WEBDAV_PASSWORD`.
-3. Sign in and visit `https://<your-host>/#/setup` to check the deployment. Keep WebDAV enabled for Davflare bookmark sync.
-
-Workers is the default. Existing Pages deployments can stay on Pages or migrate with the same bucket. [CLI, Pages and migration guide](docs/deploy.md) · [Storage limits](docs/storage-limits.md)
-
-## CLI and API
-
-Sign in with the [Davflare CLI](cli/README.md) to preview a folder sync or upload a file. Scripts and MCP can use the same API key to manage files and bookmarks.
-
-```bash
-davflare ls
-davflare sync push --dry-run ./reports reports
-davflare cp ./report.pdf reports/report.pdf
-davflare bm search "deployment" --tag "production"
+```shell
+mkdir go-drive-data
+docker run -d --name go-drive \
+  -p 8089:8089 \
+  -v "$(pwd)/go-drive-data:/app/data" \
+  devld/go-drive
 ```
 
-[File API](docs/API.md) · [Bookmarks API](docs/API.md#bookmarks) · [Testing](TESTING.md)
+`go-drive-data` is the data directory. Mapping it outside the container ensures your data survives application upgrades. Once running, open <http://localhost:8089>.
 
-[Contribute and explore the roadmap](CONTRIBUTING.md) · [Upgrade](docs/self-host.md#upgrade) · [☆ Star Davflare](https://github.com/fanchenggang/Davflare)
+The official Docker image bundles `ffmpeg` and `libvips`, and automatically enables the video/audio and high-performance image thumbnail handlers.
 
-## Credits and license
+To customize the configuration, first extract the default `config.yml` from the image, then mount it back into the container:
 
-Davflare started as a fork of [FlareDrive](https://github.com/longern/FlareDrive). [r2-webdav](https://github.com/abersheeran/r2-webdav) provided the WebDAV implementation, and [HamHome](https://github.com/bingoYB/ham_home) inspired the bookmark interface. Licensed under [MIT](LICENSE).
+```shell
+# Extract config.yml from a throwaway container
+cid=$(docker run -d devld/go-drive) && docker cp "$cid:/app/config.yml" . && docker stop "$cid" && docker rm "$cid"
+
+# Run with both the data dir and the config file mapped outside the container
+docker run -d --name go-drive \
+  -p 8089:8089 \
+  -v "$(pwd)/go-drive-data:/app/data" \
+  -v "$(pwd)/config.yml:/app/config.yml" \
+  devld/go-drive
+```
+
+### Docker Compose
+
+```yaml
+services:
+  go-drive:
+    image: devld/go-drive
+    container_name: go-drive
+    ports:
+      - "8089:8089"
+    volumes:
+      - ./go-drive-data:/app/data
+    restart: unless-stopped
+```
+
+```shell
+docker compose up -d
+```
+
+### Prebuilt Binary
+
+Download the archive for your platform from the [Releases](https://github.com/devld/go-drive/releases) page, extract it, and run:
+
+- **Linux**
+
+```shell
+./go-drive
+```
+
+- **Windows**
+
+Run `go-drive.exe`.
+
+By default go-drive reads `config.yml` from the working directory (if present) and listens on `:8089`. Useful flags:
+
+```shell
+./go-drive -c /path/to/config.yml   # use a specific config file
+./go-drive -show-config             # print the parsed configuration
+./go-drive -v                       # print version information
+```
+
+## Configuration
+
+go-drive is configured through a YAML file. A fully documented reference lives in [`docs/config.yml`](docs/config.yml); copy it and adjust as needed. Selected options:
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `listen` | `:8089` | Address the HTTP server binds to |
+| `data-dir` | `./data` | Directory for all application data (database, sessions, thumbnails, local files, etc.) |
+| `temp-dir` | `data-dir/temp` | Temporary file directory |
+| `max-concurrent-task` | `100` | Max concurrent tasks (copy, move, delete) |
+| `free-fs` | `false` | Allow Local drives to use absolute paths (**security risk**) |
+| `trusted-proxies` | _empty_ | Trusted proxy IPs/CIDRs for resolving the real client IP |
+| `api-path` / `web-path` | _empty_ | Override API/static paths when served under a sub-path |
+
+go-drive supports **SQLite** (default) and **MySQL**. WebDAV access, full-text search, thumbnail handlers, and reverse-proxy/sub-path deployment are all configured here too — see [`docs/config.yml`](docs/config.yml) and the [documentation](https://go-drive.top) for the full reference.
+
+> ⚠️ Setting `free-fs: true` lets admin users browse the entire host filesystem through Local drives. Leave it `false` unless you understand the implications.
+
+## Building from Source
+
+**Prerequisites:** the Go version pinned in [`go.mod`](go.mod), Node.js 24, and a C toolchain (SQLite requires CGO).
+
+```shell
+git clone https://github.com/devld/go-drive.git
+cd go-drive
+
+# Build everything: frontend, backend, and release archive
+make all
+```
+
+`make all` builds the Vue frontend (`web/dist`), embeds it together with the i18n assets into the Go binary, and produces a release archive under `build/`. For frontend-only development:
+
+```shell
+cd web
+npm install
+npm run dev        # start the dev server
+npm run lint       # type-check + lint
+npm run build-web  # production build
+```
+
+## Contributing
+
+Contributions are welcome! Please:
+
+1. Fork the repository and create a feature branch.
+2. For backend changes, run the relevant package tests (`go test`, and `go test -race` for concurrent code).
+3. For frontend changes, run `npm run lint` and `npm run build-web` from `web/`.
+4. Use [Conventional Commits](https://www.conventionalcommits.org/) with a short lowercase scope (e.g. `fix(server): ...`).
+5. Open a pull request describing the motivation and behavior changes.
+
+## License
+
+go-drive is released under the [MIT License](LICENSE). Copyright © 2020 devld.
+
+`server/webdav` is a modified copy of `golang.org/x/net/webdav`, including that package's internal fork of `encoding/xml`. It remains Copyright The Go Authors and is covered by the BSD-3-Clause license. See [NOTICE](NOTICE).
+
+`drive/mega/internal/gomega` is a modified copy of `github.com/t3rm1n4l/go-mega`. It remains Copyright 2019 Sarath Lakshman and is covered by the MIT License. See [NOTICE](NOTICE).

@@ -1,0 +1,471 @@
+@use 'sass:meta';
+@use '@go-drive/previewers/markdown/styles.scss';
+@use './themes/default.scss' as default-theme;
+@use './themes/dark.scss' as dark-theme;
+
+@mixin emit-theme($theme) {
+  @each $prop, $val in $theme {
+    --#{$prop}: #{$val};
+  }
+}
+
+// Public theme contract. Applications can force a built-in theme with
+// data-theme="light" / "dark", or define the same semantic variables after
+// this stylesheet to create a custom theme.
+:root {
+  color-scheme: light;
+  // Disable the browser's default overlay on tapped controls.
+  -webkit-tap-highlight-color: transparent;
+  --radius-control: 8px;
+  --radius-popover: 12px;
+  --radius-dialog: 16px;
+  --radius-glass: 16px;
+  --radius-glass-compact: 12px;
+  --motion-duration-fast: 140ms;
+  --motion-duration-normal: 200ms;
+  --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-easing-exit: cubic-bezier(0.4, 0, 1, 1);
+  @include emit-theme(default-theme.$theme-default);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    @include emit-theme(dark-theme.$theme-dark);
+
+    @include meta.load-css('./markdown-dark.scss');
+    @include meta.load-css('@go-drive/previewers/markdown/dark.scss');
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  @include emit-theme(default-theme.$theme-default);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  @include emit-theme(dark-theme.$theme-dark);
+  @include meta.load-css('./markdown-dark.scss');
+  @include meta.load-css('@go-drive/previewers/markdown/dark.scss');
+}
+
+:where(.glass-surface, [data-surface='glass']) {
+  background-color: var(--color-bg-glass);
+  -webkit-backdrop-filter: var(--backdrop-filter-glass);
+  backdrop-filter: var(--backdrop-filter-glass);
+  border-radius: var(--radius-glass);
+  background-clip: padding-box;
+  outline: 1px solid var(--color-glass-border);
+  outline-offset: -1px;
+}
+
+.markdown-body {
+  background-color: transparent;
+  color: var(--color-text);
+
+  h1,
+  h2 {
+    border-bottom-color: var(--color-border);
+  }
+
+  mark {
+    background-color: var(--color-bg-attention);
+    color: var(--color-text);
+  }
+
+  code,
+  tt {
+    background-color: var(--color-bg-hover);
+    color: var(--color-text);
+  }
+
+  .highlight pre,
+  pre {
+    background-color: var(--color-field-bg);
+    border: solid 1px var(--color-border);
+    color: var(--color-text);
+    -webkit-backdrop-filter: var(--backdrop-filter-field);
+    backdrop-filter: var(--backdrop-filter-field);
+  }
+
+  pre code,
+  pre tt {
+    background-color: transparent;
+    border: 0;
+  }
+
+  kbd {
+    background-color: var(--color-bg-hover);
+    color: var(--color-text);
+    border-color: var(--color-border);
+    box-shadow: inset 0 -1px 0 var(--color-border);
+  }
+
+  table {
+    background-color: transparent;
+  }
+
+  table tr {
+    background-color: transparent;
+    border-top-color: var(--color-border);
+  }
+
+  table tr:nth-child(2n) {
+    background-color: var(--color-bg-hover);
+  }
+
+  table td,
+  table th {
+    background-color: transparent;
+    border-color: var(--color-border);
+  }
+
+  table th {
+    background-color: var(--color-bg-table-header);
+  }
+
+  blockquote {
+    border-left-color: var(--color-border);
+  }
+
+  hr {
+    background-color: var(--color-border);
+  }
+
+  span.frame {
+    border-color: var(--color-border);
+  }
+
+  .csv-data .blob-num {
+    background-color: transparent;
+  }
+
+  .csv-data th {
+    background-color: var(--color-bg-table-header);
+  }
+
+  .footnotes {
+    border-top-color: var(--color-border);
+  }
+}
+
+// Nicer keyboard-focus ring for buttons and links using the theme primary
+// color. Only shows for keyboard/programmatic focus (not on mouse clicks) via
+// :focus-visible. The ring is drawn inside the element to avoid clipping by
+// parent overflow. The transparent outline keeps a visible focus indicator
+// under forced-colors / Windows High Contrast mode where box-shadow is dropped.
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 3px var(--color-focus-ring);
+  // Lift the focused element in the paint order so its ring is drawn above
+  // adjacent siblings instead of being clipped by them. This takes effect for
+  // elements that already establish a positioning context; statically
+  // positioned controls get one via the rule below.
+  z-index: 1;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+.icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.15em;
+  fill: currentColor;
+  overflow: hidden;
+}
+
+.plain-button {
+  font-size: 28px;
+  outline: none;
+  border: none;
+  background-color: transparent;
+  color: var(--color-text);
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: pointer;
+  text-decoration: none;
+  margin: 0;
+  padding: 0;
+
+  &.small {
+    font-size: 16px;
+  }
+}
+
+.flex-align-self-end {
+  align-self: flex-end;
+}
+
+.simple-table-wrapper {
+  overflow: auto hidden;
+
+  .simple-table {
+    width: 100%;
+  }
+}
+
+.simple-table {
+  box-sizing: border-box;
+  border: solid 1px var(--color-border);
+  border-spacing: 0;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  table-layout: fixed;
+
+  th,
+  td {
+    border: none;
+    padding: 8px;
+  }
+
+  th {
+    font-weight: normal;
+    text-align: center;
+    -webkit-user-select: none;
+    user-select: none;
+    background-color: var(--color-bg-table-header);
+    border-bottom: solid 1px var(--color-border);
+  }
+
+  tr {
+    &:not(:last-child) td {
+      border-bottom: solid 1px;
+      border-color: var(--color-border);
+    }
+
+    &:hover {
+      background-color: var(--color-bg-hover);
+    }
+
+    td {
+      overflow-wrap: break-word;
+    }
+  }
+
+  .line {
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  .right {
+    text-align: right;
+  }
+}
+
+.form-item {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin-bottom: 16px;
+  padding-right: 16px;
+
+  &.inline {
+    display: inline-flex;
+  }
+
+  .label {
+    -webkit-user-select: none;
+    user-select: none;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .description {
+    display: block;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    margin-bottom: 6px;
+    white-space: pre-wrap;
+
+    a {
+      color: var(--color-accent);
+      overflow-wrap: anywhere;
+      text-underline-offset: 0.16em;
+    }
+  }
+
+  input.value:not([type='checkbox']),
+  select.value,
+  textarea.value {
+    box-sizing: border-box;
+  }
+
+  input.value:not([type='checkbox']),
+  select.value,
+  textarea.value {
+    background-color: var(--color-field-bg);
+    -webkit-backdrop-filter: var(--backdrop-filter-field);
+    backdrop-filter: var(--backdrop-filter-field);
+    border: solid 1px var(--color-field-border);
+    border-radius: var(--radius-control);
+    color: var(--color-text);
+    font-size: 16px;
+    outline: none;
+    padding: 6px 8px;
+    transition:
+      background-color var(--motion-duration-fast)
+        var(--motion-easing-standard),
+      border-color var(--motion-duration-fast) var(--motion-easing-standard),
+      box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
+
+    &::placeholder {
+      color: var(--color-text-muted);
+      opacity: 0.72;
+    }
+
+    &:hover:not(:disabled) {
+      border-color: var(--color-text-muted);
+    }
+
+    &:focus {
+      border-color: var(--color-focus-ring);
+      box-shadow: inset 0 0 0 1px var(--color-focus-ring);
+    }
+
+    &:disabled {
+      background-color: var(--color-field-bg-disabled);
+      color: var(--color-text-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  input[type='checkbox'] {
+    accent-color: var(--color-accent-strong);
+  }
+
+  select.value option {
+    background-color: var(--color-bg-elevated);
+    color: var(--color-text);
+  }
+
+  textarea.value {
+    resize: vertical;
+  }
+}
+
+.loading-icon {
+  animation: spinning 1.5s linear infinite;
+}
+
+@keyframes spinning {
+  from {
+    transform: rotate(0);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fade-slide-up-enter-active,
+.fade-slide-up-leave-active {
+  transition:
+    opacity var(--motion-duration-normal) var(--motion-easing-standard),
+    transform var(--motion-duration-normal) var(--motion-easing-standard);
+}
+
+.fade-slide-up-leave-active {
+  transition-duration: var(--motion-duration-fast);
+  transition-timing-function: var(--motion-easing-exit);
+}
+
+.fade-slide-up-enter-from,
+.fade-slide-up-leave-to {
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+}
+
+.fade-slide-down-enter-active,
+.fade-slide-down-leave-active {
+  transition:
+    opacity var(--motion-duration-normal) var(--motion-easing-standard),
+    transform var(--motion-duration-normal) var(--motion-easing-standard);
+}
+
+.fade-slide-down-leave-active {
+  transition-duration: var(--motion-duration-fast);
+  transition-timing-function: var(--motion-easing-exit);
+}
+
+.fade-slide-down-enter-from,
+.fade-slide-down-leave-to {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+}
+
+.fade-scale-enter-active,
+.fade-scale-leave-active {
+  transition:
+    opacity var(--motion-duration-normal) var(--motion-easing-standard),
+    transform var(--motion-duration-normal) var(--motion-easing-standard);
+}
+
+.fade-scale-leave-active {
+  transition-duration: var(--motion-duration-fast);
+  transition-timing-function: var(--motion-easing-exit);
+}
+
+.fade-scale-enter-from,
+.fade-scale-leave-to {
+  opacity: 0;
+  transform: scale(0.82);
+}
+
+.fade-scale-up-enter-active,
+.fade-scale-up-leave-active {
+  transition:
+    opacity var(--motion-duration-normal) var(--motion-easing-standard),
+    transform var(--motion-duration-normal) var(--motion-easing-standard);
+}
+
+.fade-scale-up-leave-active {
+  transition-duration: var(--motion-duration-fast);
+  transition-timing-function: var(--motion-easing-exit);
+}
+
+.fade-scale-up-enter-from,
+.fade-scale-up-leave-to {
+  opacity: 0;
+  transform: translateY(6px) scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

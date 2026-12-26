@@ -1,0 +1,74 @@
+{
+  "loading": "로딩 중",
+  "markdown": {
+    "name": "Markdown",
+    "desc": "Markdown 미리보기 및 편집",
+    "split": "분할",
+    "code": "코드",
+    "preview": "미리보기",
+    "editor": {
+      "error": "Markdown 편집기를 불러오지 못했습니다.",
+      "bold": "굵게",
+      "italic": "기울임",
+      "strikethrough": "취소선",
+      "inline_code": "인라인 코드",
+      "link": "링크",
+      "text_blocks": "텍스트 블록",
+      "paragraph": "본문",
+      "heading_1": "제목 1",
+      "heading_2": "제목 2",
+      "heading_3": "제목 3",
+      "heading_4": "제목 4",
+      "heading_5": "제목 5",
+      "heading_6": "제목 6",
+      "quote": "인용",
+      "divider": "구분선",
+      "lists": "목록",
+      "bullet_list": "글머리 기호 목록",
+      "ordered_list": "번호 매기기 목록",
+      "task_list": "할 일 목록",
+      "advanced": "더 보기",
+      "code_block": "코드 블록",
+      "table": "표",
+      "mermaid_preview": "다이어그램 미리 보기",
+      "mermaid_loading": "다이어그램을 렌더링하는 중…",
+      "mermaid_error": "Mermaid 다이어그램을 렌더링할 수 없습니다.",
+      "mermaid_show_code": "코드 표시",
+      "mermaid_hide_code": "코드 숨기기"
+    }
+  },
+  "spreadsheet": {
+    "name": "표",
+    "desc": "CSV 또는 TSV 미리보기",
+    "empty": "데이터가 없습니다",
+    "error": "표를 해석할 수 없습니다"
+  },
+  "web": {
+    "name": "샌드박스 미리보기",
+    "desc": "샌드박스에서 HTML 또는 SVG 미리보기"
+  },
+  "ebook": {
+    "name": "읽기",
+    "desc": "EPUB 미리보기",
+    "previous": "이전",
+    "next": "다음",
+    "error": "EPUB을 열 수 없습니다"
+  },
+  "cbz": {
+    "name": "읽기",
+    "desc": "만화 압축 파일 미리보기",
+    "empty": "만화 페이지를 찾을 수 없습니다",
+    "error": "CBZ를 열 수 없습니다"
+  },
+  "model3d": {
+    "name": "3D 보기",
+    "desc": "GLB 또는 GLTF 미리보기",
+    "error": "3D 모델을 열 수 없습니다"
+  },
+  "map": {
+    "name": "지도",
+    "desc": "지도에서 지리 데이터 미리보기",
+    "invalidXml": "잘못된 XML입니다",
+    "error": "잘못된 지도 데이터입니다"
+  }
+}

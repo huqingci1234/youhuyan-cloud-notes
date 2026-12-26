@@ -1,0 +1,182 @@
+package err
+
+import (
+	"errors"
+	"go-drive/common/i18n"
+	"go-drive/common/types"
+	"net/http"
+)
+
+type Error interface {
+	Code() int
+	Error() string
+}
+
+type ErrorWithData interface {
+	Error
+	Data() types.M
+}
+
+// BadRequestError 400
+type BadRequestError struct {
+	msg string
+}
+
+func (b BadRequestError) Error() string {
+	return b.msg
+}
+
+func (b BadRequestError) Code() int {
+	return http.StatusBadRequest
+}
+
+// NotFoundError 404
+type NotFoundError struct {
+	msg              string
+	permissionDenied bool
+}
+
+func (d NotFoundError) Error() string {
+	return d.msg
+}
+
+func (d NotFoundError) Code() int {
+	return http.StatusNotFound
+}
+
+// NotAllowedError 403
+type NotAllowedError struct {
+	msg  string
+	data types.M
+}
+
+func (d NotAllowedError) Error() string {
+	return d.msg
+}
+
+func (d NotAllowedError) Code() int {
+	return http.StatusForbidden
+}
+
+func (d NotAllowedError) Data() types.M {
+	return d.data
+}
+
+// UnsupportedError 403
+type UnsupportedError struct {
+	msg string
+}
+
+// UnavailableError 503
+type UnavailableError struct {
+	msg string
+}
+
+func (n UnsupportedError) Error() string {
+	return n.msg
+}
+
+func (n UnsupportedError) Code() int {
+	return http.StatusForbidden
+}
+
+func (u UnavailableError) Error() string {
+	return u.msg
+}
+
+func (u UnavailableError) Code() int {
+	return http.StatusServiceUnavailable
+}
+
+type RemoteAPIError struct {
+	code int
+	msg  string
+}
+
+func (r RemoteAPIError) Error() string {
+	return r.msg
+}
+
+func (r RemoteAPIError) Code() int {
+	if r.code == http.StatusUnauthorized {
+		return http.StatusInternalServerError
+	}
+	return r.code
+}
+
+// Status is the remote HTTP status originally recorded for this error.
+func (r RemoteAPIError) Status() int {
+	return r.code
+}
+
+func IsBadRequestError(e error) bool {
+	_, ok := errors.AsType[BadRequestError](e)
+	return ok
+}
+
+func IsUnsupportedError(e error) bool {
+	_, ok := errors.AsType[UnsupportedError](e)
+	return ok
+}
+
+func IsNotFoundError(e error) bool {
+	_, ok := errors.AsType[NotFoundError](e)
+	return ok
+}
+
+// IsPermissionDeniedNotFoundError reports a not-found error that intentionally
+// hides a path permission failure from callers that should not learn whether
+// the path exists.
+func IsPermissionDeniedNotFoundError(e error) bool {
+	d, ok := errors.AsType[NotFoundError](e)
+	return ok && d.permissionDenied
+}
+
+func IsNotAllowedError(e error) bool {
+	_, ok := errors.AsType[NotAllowedError](e)
+	return ok
+}
+
+func NewBadRequestError(msg string) BadRequestError {
+	return BadRequestError{msg}
+}
+
+func NewNotFoundError() NotFoundError {
+	return NotFoundError{msg: i18n.T("error.not_found")}
+}
+
+func NewNotFoundMessageError(msg string) NotFoundError {
+	return NotFoundError{msg: msg}
+}
+
+func NewPermissionDeniedNotFoundError(msg string) NotFoundError {
+	return NotFoundError{msg: msg, permissionDenied: true}
+}
+
+func NewNotAllowedError() NotAllowedError {
+	return NotAllowedError{i18n.T("error.not_allowed"), nil}
+}
+
+func NewNotAllowedMessageError(msg string) NotAllowedError {
+	return NotAllowedError{msg, nil}
+}
+
+func NewNotAllowedMessageDataError(msg string, data types.M) NotAllowedError {
+	return NotAllowedError{msg, data}
+}
+
+func NewUnsupportedError() UnsupportedError {
+	return UnsupportedError{}
+}
+
+func NewUnsupportedMessageError(msg string) UnsupportedError {
+	return UnsupportedError{msg}
+}
+
+func NewUnavailableError(msg string) UnavailableError {
+	return UnavailableError{msg}
+}
+
+func NewRemoteAPIError(code int, msg string) RemoteAPIError {
+	return RemoteAPIError{code, msg}
+}

@@ -1,117 +1,207 @@
-# Davflare
+<div align="center">
 
-[English](README.md) · **中文**　|　[部署指南](docs/deploy.zh-CN.md) · [教程中心](https://davflare.com/zh/guides/) · [下载浏览器插件](https://github.com/fanchenggang/Davflare/releases/latest) · [❤️ 赞助作者](https://davflare.com/sponsor/?lang=zh)
+# <img src="web/public/favicon.png" alt="go-drive logo" height="32" valign="middle"> go-drive
 
-**在自己的云里管理文件、收藏和知识。** 打开个人工作台，按 `Ctrl / ⌘ + K` 同时搜索文件和书签。通过 WebDAV 同步笔记，把选中的内容发布成知识库或相册。支持 Cloudflare Workers + R2 和 Docker + S3 兼容存储。
+**一个跨平台、可自托管的文件管理服务器，配备现代化的 Web 界面。**
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/fanchenggang/Davflare)
+通过统一的界面管理本地文件以及多种云存储服务。
 
-[**官网**](https://davflare.com/zh/) · [**在线体验**](https://davflare.com/zh/demo/) · [**Pages 向导**](docs/self-host.md#cloudflare-pages) · [**Docker**](docs/self-host.md#docker) · [**同步发布与 AI 整理**](docs/workflows.md) · [**存储插件**](adapters/README.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Go Report Card](https://img.shields.io/badge/Go-1.26-00ADD8?logo=go&logoColor=white)](go.mod)
+[![Vue](https://img.shields.io/badge/Vue-3-42b883?logo=vue.js&logoColor=white)](web)
+[![Docker](https://img.shields.io/badge/Docker-devld%2Fgo--drive-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/devld/go-drive)
+[![Docker Pulls](https://img.shields.io/docker/pulls/devld/go-drive?logo=docker&logoColor=white)](https://hub.docker.com/r/devld/go-drive)
+[![GitHub Release](https://img.shields.io/github/v/release/devld/go-drive)](https://github.com/devld/go-drive/releases)
 
-免注册试用　[搜索 R2](https://davflare.com/zh/demo/?view=files) · [预览书签合并](https://davflare.com/zh/demo/?view=bookmarks) · [查看共享相册](https://davflare.com/zh/demo/?view=share)
+[在线演示](https://demo.go-drive.top) · [文档](https://go-drive.top) · [版本发布](https://github.com/devld/go-drive/releases)
 
-![个人工作台中的最近文件、常用目录、书签和站点](docs/screenshots/workspace.png)
+[English](README.md) | 简体中文
 
-在设置里为这台设备选择工作台、网盘或书签库作为启动页。直接打开文件夹链接时仍会进入对应目录。
+</div>
 
-如果 Davflare 帮你找回了文件或整理了收藏，欢迎在 GitHub 点 **Star**。[自愿赞助](https://davflare.com/sponsor/?lang=zh)可获得纪念徽章和暮光配色，按邮件申请署名或参与路线图投票。全部功能永久免费。
+---
 
-| 使用方式 | 需要的账号 | 数据位置 |
-| --- | --- | --- |
-| 交互演示 | 无 | 浏览器内存，刷新重置 |
-| 独立 WebDAV | 已有 WebDAV 账号 | 自选服务端 |
-| Cloudflare Workers / Pages | 已开通 R2 的 Cloudflare 账号 | R2 |
-| Docker | 有专用桶的 S3 兼容服务账号 | S3 兼容存储 |
+## 目录
 
-<details><summary>查看网盘界面和文件操作演示</summary>
+- [项目简介](#项目简介)
+- [功能特性](#功能特性)
+- [支持的存储类型](#支持的存储类型)
+- [快速开始](#快速开始)
+  - [Docker](#docker)
+  - [Docker Compose](#docker-compose)
+  - [预编译二进制文件](#预编译二进制文件)
+- [配置](#配置)
+- [从源码构建](#从源码构建)
+- [参与贡献](#参与贡献)
+- [许可证](#许可证)
 
-![上传、预览、分享和恢复文件的演示](docs/screenshots/demo.gif)
+## 项目简介
 
-![Davflare 网盘的文件夹、文件预览缩略图和全盘搜索](docs/screenshots/drive-home.png)
+**go-drive** 是一个使用 Go 编写、前端基于 Vue/TypeScript 的轻量级文件管理服务器。它让你能够通过一个简洁的 Web 界面，在多种存储后端之间浏览、上传、整理和分享文件 —— 包括本地磁盘、FTP/SFTP、WebDAV、S3 兼容对象存储、OneDrive、Google Drive、MEGA 等等。
 
-</details>
+整个应用以单个自包含的二进制文件分发（Web 界面与 i18n 资源已内嵌），因此可以非常方便地部署在服务器、NAS 或容器中。
 
-## 网盘
+> 默认账号：用户名 `admin`，密码 `123456`。**请在首次登录后立即修改密码。**
 
-- **文件管理**　拖放上传文件和文件夹，支持大文件分片上传。按文件名全盘搜索，按类型、大小和日期筛选，在线预览图片、音视频、PDF 和文本。
-- **分享与收集**　为文件或文件夹创建分享链接，设置有效期、提取码和下载次数。对方可以逐层浏览文件夹或打包下载。需要收件时，创建收集链接让对方上传文件。
-- **多端同步**　通过 [WebDAV](docs/webdav.zh-CN.md) 挂载网盘，用 Remotely Save 同步 Obsidian 笔记，或[只读挂载外部存储](docs/mounts-guide.zh-CN.md)，在同一界面浏览多个来源。
-- **备份与恢复**　从回收站找回误删文件。绑定独立的 `HISTORY` 存储桶后，还能恢复被覆盖的版本。[版本历史与定时备份](docs/workspace.zh-CN.md)
-- **图床与站点**　粘贴截图生成 Markdown 图片链接，或把文件夹发布成静态网站、相册、软件下载页和播客 RSS。公开访问需配置 `SITES_HOST`。[配置指南](docs/sites.zh-CN.md)
+## 功能特性
 
-## 书签库与浏览器插件
+- **文件管理** —— 浏览、复制、移动、重命名、删除，支持拖拽操作以及拖拽/粘贴上传。
+- **上传与下载** —— 大文件分片上传，批量文件打包为 zip 下载。
+- **访问控制** —— 通过虚拟根路径隔离用户、用户组和匿名访客，并提供细粒度的路径读写权限。
+- **LDAP 认证** —— 支持 LDAP/LDAPS、用户首次登录自动创建以及用户组自动同步。
+- **路径挂载** —— 将任意存储或子路径挂载到统一的虚拟目录树中。
+- **文件预览** —— 基于 [PhotoSwipe](https://github.com/dimsemenov/PhotoSwipe) 的图片画廊、内置音视频播放器和 PDF 查看器，并支持配置外部预览器。
+- **压缩包预览** —— 在浏览器中浏览 ZIP、7z 和 RAR，可下载其中单个文件，或将所选内容打包为 zip。
+- **编辑器** —— 使用 [CodeMirror](https://github.com/codemirror/) 进行文本编辑，使用 [Monaco Editor](https://github.com/microsoft/monaco-editor) 进行完整的代码编辑。
+- **缩略图** —— 为图片、文本、视频和音频生成缩略图（处理器可插拔，可选 `libvips`/`ffmpeg`）。
+- **文件名搜索** —— 可选的跨挂载存储文件名索引与搜索。
+- **WebDAV 访问** —— 通过 WebDAV 协议访问你的存储。
+- **自动化任务** —— 通过 cron 或文件事件触发复制、移动、删除、流程和 JavaScript 动作，并记录执行历史与日志。
+- **文件桶** —— 提供带上传 Token 的程序化上传和公开读取端点，支持路径模板、类型/大小限制、缓存与防盗链。
+- **可扩展存储** —— 使用 JavaScript 添加新的存储后端，无需重新编译。
+- **管理控制台** —— 在浏览器中管理存储、用户、用户组、权限和任务。
 
-浏览网页时，按 `Alt+Shift+S` 收藏当前页，按 `Alt+Shift+F` 搜索书签。也可以右键保存链接、摘录选中文字或标记「稍后阅读」。电脑和手机都能从网盘打开同一书签库。
+## 支持的存储类型
 
-网盘和插件共用书签库页面，支持瀑布流、网格、列表、画廊、拼音搜索、文件夹、标签、批量整理、去重、回收站和文件导入导出。在插件里连接网盘，使用相同的账号和书签目录（默认 `bookmarks`）。在另一端刷新即可看到更改。视图偏好保存在当前浏览器。读取或写回浏览器收藏夹、管理标签页和抓取新网页快照需要插件权限。已有快照可以在网盘查看和下载。
-
-<p>
-  <img src="docs/screenshots/bookmark-library.png" width="72%" alt="书签库按文件夹和标签展示收藏的网页">
-  <img src="docs/screenshots/bookmark-extension.png" width="26%" alt="浏览器插件中编辑收藏、选择分类、添加标签和备注">
-</p>
-
-- **分类与检索**　用文件夹区分项目，用标签跨目录筛选。按标题、网址、标签或备注搜索，再用插件或 CLI 批量移动书签、添加标签。
-- **去重与恢复**　重复收藏或导入时合并标签和备注。全库去重保留最早的书签，其余移入回收站，永久删除需确认。匹配时忽略常见跟踪参数，保留网址片段。
-- **导入与导出**　扩展在写入前展示新增、合并、跳过和失败数量，可核对标签与备注变化后再确认。可导入浏览器书签 HTML、Davflare JSON 和 HamHome 备份。导出 HTML 可迁移到其他浏览器，JSON 可保留标签、备注和回收站记录。[迁移指南](docs/bookmarks-portability.zh-CN.md)
-
-<details>
-<summary>安装浏览器插件</summary>
-
-1. 从 [GitHub Releases](https://github.com/fanchenggang/Davflare/releases/latest) 下载并解压 `davflare-extension.zip`。希望新标签页直接打开书签库，可改用 `davflare-bookmark-newtab.zip`。
-2. 在 Chrome 打开 `chrome://extensions`，开启「开发者模式」，点击「加载已解压的扩展程序」，选择包含 `manifest.json` 的目录。
-3. 选择 Davflare 或独立 WebDAV，填写实例地址或完整的 WebDAV 根地址及凭据。网页和插件选用同一个书签目录，默认为 `bookmarks`。从 2.3.0 起，没有服务器也可选择「本地体验」，书签仅保存在当前浏览器。
-
-[插件使用指南](extension/README.zh-CN.md)还介绍了离线收藏、书签体检和标签页分组。
-
-</details>
-
-## AI 使用场景
-
-### 让 AI 助手操作网盘和书签
-
-在设置中开启 API Key 和 MCP，创建密钥并将助手连接到实例的 `/mcp`。接入后，可以直接向助手提出这些请求。
-
-| 场景 | 示例指令 |
+| 存储 | 说明 |
 | --- | --- |
-| 整理文件 | 找出文件名包含「发票」的 PDF，列出路径和大小，等我确认后移到「财务/发票」。 |
-| 交付资料 | 为「项目交付」文件夹创建一个 24 小时有效的分享链接，并设置提取码。 |
-| 发布网站 | 把网盘里的 `docs-site` 文件夹发布成静态站点，返回访问地址。 |
-| 写 Markdown | 把这张截图上传到图床，返回可以直接粘贴的 Markdown 图片链接。 |
-| 整理书签 | 按项目把未分类书签分到生产、测试和联调目录，先列出建议，确认后再移动并打标签。 |
+| 本地文件 | 主机文件系统上的文件 |
+| FTP | FTP 服务器 |
+| SFTP | 基于 SSH 的文件传输 |
+| WebDAV | 任意兼容 WebDAV 的服务器 |
+| S3 | Amazon S3 及 S3 兼容对象存储 |
+| OneDrive | 微软 OneDrive |
+| Google Drive | 谷歌云端硬盘 |
+| MEGA | 客户端加密的云存储 |
+| Dropbox | 通过脚本（JavaScript）实现 |
+| 七牛云 | 通过脚本（JavaScript）实现 |
 
-[接入 Claude、Cursor 等助手](docs/agents.zh-CN.md) · [安装 Davflare Agent Skill](skills/davflare/) · [同步助手的技能、规则和 MCP 配置](docs/agents.zh-CN.md#远端目录)
+各存储类型的具体配置方式请参见[文档](https://go-drive.top)。
 
-### 在插件里查找和整理网页
+## 快速开始
 
-- **语义搜索**　忘了文章标题时，可以用「怎么让两台电脑同步笔记」查找相关书签。
-- **分类建议**　选中一批书签，让模型建议归档目录，勾选认可的结果后再应用。
-- **本地摘要**　浏览器提供可用的本地摘要模型时，可在收藏时生成网页摘要，保存为备注。
+### Docker
 
-插件默认不会向 AI 服务发送数据。语义搜索和分类建议需配置兼容 OpenAI 的模型服务。确认后会向该服务发送书签标题和标签，语义搜索还会发送查询词。[模型配置与数据说明](extension/README.zh-CN.md#21-使用指南)
-
-## 快速部署
-
-1. 开通 Cloudflare R2，点击上方 **Deploy to Cloudflare**，授权连接 GitHub。
-2. 确认私有 R2 桶绑定为 `BUCKET`，填写管理员账号 `WEBDAV_USERNAME` 和独立强密码 `WEBDAV_PASSWORD`。
-3. 部署后登录 `https://<你的域名>/#/setup` 检查配置。通过 Davflare 同步书签时保持 WebDAV 开启。
-
-默认通过 Workers 部署。已有 Pages 实例可继续使用 Pages，或保留原 R2 桶迁移。[命令行部署、Pages 兼容与迁移](docs/deploy.zh-CN.md) · [存储容量限制](docs/storage-limits.md)
-
-## CLI 与 API
-
-登录 [Davflare CLI](cli/README.md) 后，可以先预览目录同步计划，再上传文件。脚本和 MCP 共用 API Key，可同时管理文件和书签。
-
-```bash
-davflare ls
-davflare sync push --dry-run ./reports reports
-davflare cp ./report.pdf reports/report.pdf
-davflare bm search "部署" --tag "生产"
+```shell
+mkdir go-drive-data
+docker run -d --name go-drive \
+  -p 8089:8089 \
+  -v "$(pwd)/go-drive-data:/app/data" \
+  devld/go-drive
 ```
 
-[文件 API](docs/API.zh-CN.md) · [书签 API](docs/API.zh-CN.md#书签库) · [测试指南](TESTING.md)
+`go-drive-data` 是数据目录。将其映射到容器之外，可确保在应用升级后数据得以保留。启动后，访问 <http://localhost:8089>。
 
-[参与开发与路线图](CONTRIBUTING.md) · [升级说明](docs/self-host.md#upgrade) · [☆ 在 GitHub 支持 Davflare](https://github.com/fanchenggang/Davflare)
+官方 Docker 镜像已内置 `ffmpeg` 和 `libvips`，并自动启用视频/音频以及高性能图片缩略图处理器。
 
-## 致谢与许可
+如需自定义配置，可先从镜像中提取默认的 `config.yml`，再将其映射回容器：
 
-Davflare 源自 [FlareDrive](https://github.com/longern/FlareDrive)，WebDAV 实现来自 [r2-webdav](https://github.com/abersheeran/r2-webdav)，书签库交互参考 [HamHome](https://github.com/bingoYB/ham_home)。采用 [MIT 许可证](LICENSE)。
+```shell
+# 通过一个临时容器提取 config.yml
+cid=$(docker run -d devld/go-drive) && docker cp "$cid:/app/config.yml" . && docker stop "$cid" && docker rm "$cid"
+
+# 同时将数据目录和配置文件映射到容器外
+docker run -d --name go-drive \
+  -p 8089:8089 \
+  -v "$(pwd)/go-drive-data:/app/data" \
+  -v "$(pwd)/config.yml:/app/config.yml" \
+  devld/go-drive
+```
+
+### Docker Compose
+
+```yaml
+services:
+  go-drive:
+    image: devld/go-drive
+    container_name: go-drive
+    ports:
+      - "8089:8089"
+    volumes:
+      - ./go-drive-data:/app/data
+    restart: unless-stopped
+```
+
+```shell
+docker compose up -d
+```
+
+### 预编译二进制文件
+
+在 [Releases](https://github.com/devld/go-drive/releases) 页面下载对应平台的压缩包，解压后运行：
+
+- **Linux**
+
+```shell
+./go-drive
+```
+
+- **Windows**
+
+直接运行 `go-drive.exe` 即可。
+
+默认情况下，go-drive 会读取工作目录中的 `config.yml`（如果存在），并监听 `:8089`。常用参数：
+
+```shell
+./go-drive -c /path/to/config.yml   # 使用指定的配置文件
+./go-drive -show-config             # 打印解析后的配置
+./go-drive -v                       # 打印版本信息
+```
+
+## 配置
+
+go-drive 通过 YAML 文件进行配置。完整且带注释的参考配置位于 [`docs/config.yml`](docs/config.yml)，可复制后按需修改。部分常用选项：
+
+| 选项 | 默认值 | 说明 |
+| --- | --- | --- |
+| `listen` | `:8089` | HTTP 服务监听地址 |
+| `data-dir` | `./data` | 所有应用数据目录（数据库、会话、缩略图、本地文件等） |
+| `temp-dir` | `data-dir/temp` | 临时文件目录 |
+| `max-concurrent-task` | `100` | 最大并发任务数（复制、移动、删除） |
+| `free-fs` | `false` | 允许本地存储使用绝对路径（**存在安全风险**） |
+| `trusted-proxies` | _空_ | 用于解析真实客户端 IP 的可信代理 IP/CIDR |
+| `api-path` / `web-path` | _空_ | 在子路径下提供服务时覆盖 API/静态资源路径 |
+
+go-drive 支持 **SQLite**（默认）和 **MySQL**。WebDAV 访问、全文搜索、缩略图处理器以及反向代理/子路径部署等也都在此配置 —— 完整参考请见 [`docs/config.yml`](docs/config.yml) 和[文档](https://go-drive.top)。
+
+> ⚠️ 设置 `free-fs: true` 会允许管理员用户通过本地存储浏览整个主机文件系统。除非你完全了解其影响，否则请保持为 `false`。
+
+## 从源码构建
+
+**前置要求：** [`go.mod`](go.mod) 中指定的 Go 版本、Node.js 24，以及 C 工具链（SQLite 需要 CGO）。
+
+```shell
+git clone https://github.com/devld/go-drive.git
+cd go-drive
+
+# 构建全部：前端、后端及发布压缩包
+make all
+```
+
+`make all` 会构建 Vue 前端（`web/dist`），将其与 i18n 资源一起内嵌到 Go 二进制文件中，并在 `build/` 下生成发布压缩包。仅前端开发时：
+
+```shell
+cd web
+npm install
+npm run dev        # 启动开发服务器
+npm run lint       # 类型检查 + lint
+npm run build-web  # 生产构建
+```
+
+## 参与贡献
+
+欢迎贡献代码！请遵循以下流程：
+
+1. Fork 仓库并创建特性分支。
+2. 后端改动请运行相关包的测试（`go test`，并发代码使用 `go test -race`）。
+3. 前端改动请在 `web/` 目录下运行 `npm run lint` 和 `npm run build-web`。
+4. 使用 [Conventional Commits](https://www.conventionalcommits.org/) 规范，并带上简短的小写 scope（例如 `fix(server): ...`）。
+5. 提交 Pull Request，说明改动的动机与行为变化。
+
+## 许可证
+
+go-drive 基于 [MIT 许可证](LICENSE) 发布。版权所有 © 2020 devld。
+
+`server/webdav` 是 `golang.org/x/net/webdav` 的修改副本，包含该包内对 `encoding/xml` 的分叉。这部分代码的版权属于 The Go Authors，适用 BSD-3-Clause 许可证。详见 [NOTICE](NOTICE)。
+
+`drive/mega/internal/gomega` 是 `github.com/t3rm1n4l/go-mega` 的修改副本。这部分代码的版权属于 Sarath Lakshman（2019），适用 MIT 许可证。详见 [NOTICE](NOTICE)。

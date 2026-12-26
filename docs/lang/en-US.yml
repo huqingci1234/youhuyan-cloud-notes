@@ -1,0 +1,358 @@
+error:
+  not_found: Not found
+  not_allowed: Operation not allowed
+  permission_denied: Resource not found or permission denied
+  fail_ban_message: Too many failures, please try again later
+  task_queue_full: The server is busy, please try again later
+util:
+  request_failed: "[{{ 1 }}] Request failed"
+request_headers:
+  add: Add Header
+  name: Name
+  value: Value
+  invalid_format: "Invalid request headers: {{ 1 }}"
+  invalid_name: "Invalid request header name at item {{ 1 }}: '{{ 2 }}'"
+  unsupported: "Request header '{{ 1 }}' is not configurable"
+  invalid_value: "Invalid value for request header '{{ 1 }}'"
+  duplicate: "Duplicate request header '{{ 1 }}'"
+oauth:
+  state_mismatch: state does not match
+search:
+  invalid_query: Invalid query
+api:
+  admin:
+    unknown_drive_type: Unknown drive type '{{ 1 }}'
+    invalid_drive_name: Invalid drive name '{{ 1 }}'
+    invalid_file_bucket_name: Invalid name '{{ 1 }}'
+  auth:
+    invalid_username_or_password: Invalid username or password
+    provider_not_found: Auth provider '{{ 1 }}' not found
+    start_not_supported: Auth provider '{{ 1 }}' does not support this operation
+    group_permission_required: Permission of group '{{ 1 }}' required
+    field_username: Username
+    field_password: Password
+  drive:
+    copy_to_same_path_not_allowed: Copy or move to same path is not allowed
+    copy_to_child_path_not_allowed: Copy or move to child path is not allowed
+    invalid_file_size: Invalid file size
+    invalid_size_or_chunk_size: Invalid size or chunk_size
+  db_token:
+    invalid_token: Invalid token
+  permission_wrapper:
+    no_subfolder_permission: You don't have the appropriate permission for the subfolders
+  thumbnail:
+    file_too_large: File size is too large to create thumbnail
+    image_too_large: Image is too large to create thumbnail
+    create_failed: Unable to create thumbnail
+  archive:
+    too_large: Archive exceeds the configured size limit
+    too_many_entries: Archive contains too many entries
+    member_too_large: This file in the archive exceeds the configured size limit
+    invalid: Invalid or corrupted archive
+    unsupported: Unsupported archive format
+    process_failed: Failed to process archive
+    member_not_found: File not found in the archive
+  zip:
+    size_exceed: Exceeds the maximum allowed size {{ 1 }}
+storage:
+  drives:
+    drive_exists: Drive '{{ 1 }}' exists
+  groups:
+    group_not_exists: Group '{{ 1 }}' not exists
+    group_exists: Group '{{ 1 }}' exists
+  users:
+    user_not_exists: User '{{ 1 }}' not exists
+    user_exists: User '{{ 1 }}' exists
+  file_bucket:
+    bucket_exists: Bucket '{{ 1 }}' exists
+drive:
+  not_configured: Drive not configured
+  copy_type_mismatch1: Dest '{{ 2 }}' is a file, but src '{{ 1 }}' is a dir
+  copy_type_mismatch2: Dest '{{ 2 }}' is a dir, but src '{{ 1 }}' is a file
+  file_exists: File exists
+  file_not_exists: File not exist
+  invalid_path: Invalid path
+  file_not_downloadable: This file is not downloadable
+  path_meta:
+    incorrect_password: Password is incorrect
+  root:
+    invalid_drive_type: Invalid drive type '{{ 1 }}'
+    invalid_drive_config: Invalid drive config of '{{ 1 }}'
+    error_create_drive: "Error when creating drive '{{ 1 }}': {{ 2 }}"
+  dispatcher:
+    move_across_not_supported: Move across drives is not supported
+  gdrive:
+    name: Google Drive
+    readme: Google Drive, see [Setup Google Drive](https://go-drive.top/drives/google-drive)
+    form:
+      client_id:
+        label: Client Id
+        description: ""
+      client_secret:
+        label: Client Secret
+        description: ""
+      cache_ttl:
+        label: CacheTTL
+        description: Cache time to live, if omitted, no cache. Valid time units are 'ms', 's', 'm', 'h'.
+    oauth_text: Connect to Google Drive
+    drive_label: Drive
+    my_drive_name: My Drive
+  mega:
+    name: MEGA
+    readme: MEGA cloud drive, see [Setup MEGA](https://go-drive.top/drives/mega)
+    form:
+      email:
+        label: Email
+        description: MEGA account email
+      password:
+        label: Password
+        description: MEGA account password
+      mfa:
+        label: Two-factor code
+        description: MEGA asks for this code only when the account has two-factor authentication and a new session is needed. The code is used once and is not saved.
+      root_path:
+        label: Root
+        description: Folder inside the MEGA cloud drive. Empty uses the cloud drive root. Inbox, rubbish, and incoming shares are not mounted.
+      delete_mode:
+        label: Permanent delete
+        description: Permanently delete files instead of moving them to the MEGA rubbish bin. Leave this unchecked to use the rubbish bin. Replaced files follow the same choice. The rubbish bin is not mounted here.
+      https:
+        label: HTTPS transfers
+        description: Use HTTPS for file transfers. MEGA recommends plain HTTP because file contents are already encrypted. Enable this when the network blocks HTTP.
+      content_cache:
+        label: Content cache
+        description: Maximum cached files and total size, separated by a comma (for example 1000,4g). Leave empty for the default 1000,4g.
+    missing_credentials: Email and password are required
+    bad_credentials: Invalid MEGA email or password
+    mfa_required: MEGA requires a two-factor code
+    blocked: MEGA account is blocked
+    quota: MEGA storage or transfer quota is exhausted
+    session_expired: MEGA session expired, please reload the drive
+    root_not_found: "MEGA folder '{{ 1 }}' was not found"
+    root_not_dir: "MEGA path '{{ 1 }}' is not a folder"
+    cannot_delete_root: Root cannot be deleted
+    cannot_list_file: Cannot list a file
+    not_a_directory: Parent path is not a folder
+  onedrive:
+    name: OneDrive
+    readme: OneDrive, see [Setup OneDrive](https://go-drive.top/drives/onedrive)
+    form:
+      site:
+        label: Account Type
+        description: ""
+        global: Global
+        china: China
+      tenant:
+        label: Tenant
+        description: ""
+        common: For both Microsoft accounts and work or school accounts
+        organizations: For work or school accounts only
+        consumers: For Microsoft accounts only
+      client_id:
+        label: Client Id
+        description: ""
+      client_secret:
+        label: Client Secret
+        description: ""
+      share_point:
+        label: SharePoint URL
+        description: "Optional if you want store your files in the SharePoint site"
+      proxy_in:
+        label: Proxy Upload
+        description: Upload files through server proxy
+      proxy_out:
+        label: Proxy Download
+        description: Download files through server proxy
+      cache_ttl:
+        label: CacheTTL
+        description: Cache time to live, if omitted, no cache. Valid time units are 'ms', 's', 'm', 'h'.
+    drive_not_selected: Drive not yet selected or failed to get SharePoint site info
+    oauth_text: Connect to OneDrive
+    drive_select: Select drive
+    drive_desc: "{{ 1 }} ({{ 2 }} / {{ 3 }} | {{ 4 }} used)"
+    unexpected_status: Unexpected status code {{ 1 }}
+    unknown_action_status: "Unknown action status: {{ 1 }}"
+  fs:
+    name: File System
+    readme: Local file system drive, see [Local Drive guide](https://go-drive.top/drives/local.html)
+    form:
+      path:
+        label: Root
+        description: The path of root
+    invalid_root_path: Invalid root path
+    root_path_not_exists: Root path not exists
+    cannot_list_file: Cannot list on file
+    cannot_delete_root: Root cannot be deleted
+  s3:
+    name: S3
+    readme: S3 compatible storage, see [S3 Drive guide](https://go-drive.top/drives/s3.html)
+    form:
+      ak:
+        label: AccessKey
+        description: ""
+      sk:
+        label: SecretKey
+        description: ""
+      bucket:
+        label: Bucket
+        description: ""
+      path_style:
+        label: PathStyle
+        description: Force use path style api
+      region:
+        label: Region
+        description: ""
+      endpoint:
+        label: Endpoint
+        description: The S3 api endpoint
+      proxy_in:
+        label: Proxy Upload
+        description: Upload files through server proxy
+      proxy_out:
+        label: Proxy Download
+        description: Download files through server proxy
+      request_headers:
+        label: Request Headers
+        description: Headers added to requests sent by the go-drive server. Direct browser uploads and downloads do not include them; enable the corresponding proxy option if the storage service requires these headers for file transfers. Values are applied after S3 signing, so they are not part of the signature.
+      cache_ttl:
+        label: CacheTTL
+        description: Cache time to live, if omitted, no cache. Valid time units are 'ms', 's', 'm', 'h'.
+    bucket_not_exists: Bucket '{{ 1 }}' not found
+  webdav:
+    name: WebDAV
+    readme: WebDAV storage, see [WebDAV Drive guide](https://go-drive.top/drives/webdav.html)
+    form:
+      url:
+        label: URL
+        description: The base URL
+      username:
+        label: Username
+        description: The username, if omitted, no authorization is required
+      password:
+        label: Password
+        description: ""
+      request_headers:
+        label: Request Headers
+        description: Headers added to requests sent to the remote WebDAV server. Configured values override operation-specific headers; configured Basic Auth replaces Authorization last.
+      cache_ttl:
+        label: CacheTTL
+        description: Cache time to live, if omitted, no cache. Valid time units are 'ms', 's', 'm', 'h'.
+    wrong_user_or_password: Maybe the username or password is not correct
+    remote_error: "Remote service error: {{ 1 }}"
+  ftp:
+    name: FTP
+    readme: FTP drive, see [FTP Drive guide](https://go-drive.top/drives/ftp.html)
+    form:
+      host:
+        label: Host
+        description: ""
+      port:
+        label: Port
+        description: ""
+      user:
+        label: User
+        description: User name. Defaults to 'anonymous'
+      password:
+        label: Password
+        description: User password. Defaults to 'anonymous' if required
+      concurrent:
+        label: Concurrent
+        description: Maximum number of concurrent FTP connections, Defaults to 5
+      timeout:
+        label: Timeout
+        description: Defaults to 5s. Valid time units are 'ms', 's', 'm', 'h'
+      cache_ttl:
+        label: CacheTTL
+        description: Cache time to live, if omitted, no cache. Valid time units are 'ms', 's', 'm', 'h'.
+  sftp:
+    name: SFTP
+    readme: SFTP drive, see [SFTP Drive guide](https://go-drive.top/drives/sftp.html) <br/> @[Vgbhfive](https://blog.vgbhfive.cn)
+    form:
+      host:
+        label: Host
+        description: ""
+      port:
+        label: Port
+        description: "Default is 22"
+      user:
+        label: User
+        description: User name
+      password:
+        label: Password
+        description: Password for login authentication, password and private key must be either
+      priv_key:
+        label: Private Key
+        description: |
+          The private key used for login authentication, such as -----BEGIN RSA PRIVATE KEY-----, encrypted private key is not supported for now, the private key and password must be either one of them
+      host_key:
+        label: HostKey
+        description: The host key for verifying the server's identity(optional)
+      root_path:
+        label: Path
+        description: "The root path of the remote server. Defaults to '/'."
+      cache_ttl:
+        label: CacheTTL
+        description: Cache time to live, if omitted, no cache. Valid time units are 'ms', 's', 'm', 'h'.
+    invalid_root_path: "Root path must starts with '/'"
+    overwrite_move_not_supported: The SFTP server must support posix-rename@openssh.com version 1 for overwrite moves
+  script:
+    name: Script
+    invalid_pool_config: "Invalid Pool configuration: {{ 1 }}"
+    form:
+      pool:
+        label: Pool
+        description: JavaScript runtime pool configuration in the format of 'MaxTotal,MaxIdle,MinIdle,IdleTime' with default values of '100,50,10,30m'. See https://pkg.go.dev/github.com/jolestar/go-commons-pool#ObjectPoolConfig for details
+      script:
+        label: Script File
+        description: Select the script in the scripts folder
+stat:
+  task:
+    total: Total
+    pending: Pending
+    running: Running
+    done: Done
+    error: Error
+    canceled: Canceled
+jobs:
+  copy:
+    name: Copy
+    desc: Copying files
+    src: Source Path
+    src_desc: Source paths (one per line), wildcard support
+    dest: Destination Path
+    dest_desc: Must exist and be a folder
+    override: Override
+    override_desc: Whether to overwrite the file with the same name when copying, otherwise it will be renamed automatically
+    move: Move
+    move_desc: Move files, not copy
+  delete:
+    name: Delete
+    desc: Delete files
+    paths: Path
+    paths_desc: Paths to be deleted (one per line), wildcard support
+  flow:
+    name: Flow
+    desc: Execute multiple operations in sequence
+    add_text: Add operation
+    ignore_err: Ignore errors
+    ignore_err_desc: When this operation fails, ignore the error and continue down the line
+    execution_error_at_step: "Execution error at step {{ 1 }}: {{ 2 }}"
+  script:
+    name: Script
+    desc: Execute JavaScript
+    code: Code
+    code_desc: JavaScript Code
+  trigger:
+    cron:
+      name: Cron
+      desc: Run on a cron schedule
+      schedule: Schedule
+      schedule_desc: "Cron expression (see https://crontab.cronhub.io/)"
+    entry:
+      name: Entry
+      desc: Run when a file or folder is created, updated or deleted
+      path_pattern: Path Pattern
+      path_pattern_desc: "Glob pattern to match paths, path does not start with /\n** matches zero or more directories;\n* matches any number of non-directory separator characters;\n? matches a single non-directory separator character."
+      event_types: Event Types
+      event_entry_updated: Updated
+      event_entry_deleted: Deleted
