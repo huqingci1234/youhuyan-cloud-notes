@@ -1,0 +1,30 @@
+name: Import go-drive upstream
+
+on:
+  push:
+    paths:
+      - ".github/workflows/import-go-drive.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Replace repository contents with upstream go-drive
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/devld/go-drive.git /tmp/go-drive
+          rsync -a --delete --exclude='.git' /tmp/go-drive/ "$GITHUB_WORKSPACE/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: import devld/go-drive"
+          git push origin HEAD:main
